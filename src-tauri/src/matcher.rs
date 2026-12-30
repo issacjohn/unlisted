@@ -170,6 +170,18 @@ pub fn score_candidate(profile: &Profile, cand: &Candidate) -> Option<MatchResul
         }
     }
     if !name_matched {
+        // The listing may carry the profile's name as an alternate name (for example a
+        // maiden name in Spokeo's additionalName field).
+        if cand_tokens
+            .iter()
+            .skip(1)
+            .any(|cn| name_matches(&profile.full_name, cn))
+        {
+            name_matched = true;
+            matched_fields.push("Full name".to_string());
+        }
+    }
+    if !name_matched {
         for alias in &profile.aliases {
             if cand_tokens.iter().any(|cn| name_matches(alias, cn)) {
                 name_matched = true;
@@ -332,6 +344,20 @@ mod tests {
         // ZIP + city/state still match, but the street number mismatch loses street points.
         assert_eq!(m.score, 95);
         assert!(!m.matched_fields.contains(&"Street address".to_string()));
+    }
+
+    #[test]
+    fn profile_name_can_match_a_listing_alias() {
+        // Primary name on the listing is abbreviated; the full name appears as an alternate.
+        let cand = Candidate {
+            url: "https://example.com/profile/6".into(),
+            name: "A. Morgan".into(),
+            aliases: vec!["Alex J Morgan".into()],
+            addresses: vec![addr("100 Congress Ave", "Austin", "TX", "78701")],
+        };
+        let m = score_candidate(&profile(), &cand).unwrap();
+        assert!(m.strong);
+        assert!(m.matched_fields.contains(&"Full name".to_string()));
     }
 
     #[test]

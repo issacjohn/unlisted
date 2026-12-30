@@ -169,16 +169,36 @@ pub fn build_search_url(broker: &Broker, profile: &Profile) -> Result<String, St
         ("StateAbbr", abbr.clone()),
         ("StateAbbrLower", abbr.to_lowercase()),
         ("Zip", zip.clone()),
-        ("Phone", phone),
-        ("Email", email),
+        ("Phone", phone.clone()),
+        ("Email", email.clone()),
     ];
+
+    // Refuse to build a half-empty search link: tell the user which detail is missing.
+    let re = Regex::new(r"\{([A-Za-z]+)\}").expect("valid token regex");
+    for caps in re.captures_iter(tpl) {
+        let token = caps.get(1).map(|m| m.as_str()).unwrap_or("");
+        let missing = match token {
+            "City" | "CityLower" | "CityHyphen" | "CityHyphenLower" => city.is_empty(),
+            "State" | "StateAbbr" | "StateAbbrLower" => abbr.is_empty(),
+            "Zip" => zip.is_empty(),
+            "CityState" | "CityStateHyphen" | "CityStateLowerHyphen" => {
+                city.is_empty() || abbr.is_empty()
+            }
+            "CityStateZip" => city_state.trim().is_empty() && zip.is_empty(),
+            "Phone" => phone.is_empty(),
+            "Email" => email.is_empty(),
+            _ => false,
+        };
+        if missing {
+            return Err(unresolved_message(token, &broker.name));
+        }
+    }
 
     let mut out = tpl.to_string();
     for (key, value) in &pairs {
         out = out.replace(&format!("{{{key}}}"), &urlencoding::encode(value));
     }
 
-    let re = Regex::new(r"\{([A-Za-z]+)\}").expect("valid token regex");
     if let Some(caps) = re.captures(&out) {
         let token = caps.get(1).map(|m| m.as_str()).unwrap_or("");
         return Err(unresolved_message(token, &broker.name));

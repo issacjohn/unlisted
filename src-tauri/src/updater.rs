@@ -245,7 +245,7 @@ fn safe_filename(filename: &str) -> Result<String, String> {
     let cleaned: String = base
         .chars()
         .map(|c| {
-            if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_' | '+' | ' ') {
+            if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_' | '+') {
                 c
             } else {
                 '_'

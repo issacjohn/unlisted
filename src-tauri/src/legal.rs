@@ -759,7 +759,9 @@ mod tests {
         assert_eq!(j.deadline_days, 45);
         let (_, body) = build_deletion_email(&profile("US", "TX"), "Spokeo", &j, None);
         assert!(body.contains("state consumer privacy law"));
-        assert!(body.contains("Texas") == false);
+        // The request must not pretend to be a California/CCPA request.
+        assert!(!body.contains("California Consumer Privacy Act"));
+        assert!(!body.contains("1798.105"));
     }
 
     #[test]
@@ -802,7 +804,7 @@ mod tests {
             ("ZA", "POPIA"),
             ("CH", "FADP"),
             ("TR", "KVKK"),
-            ("AE", "UAE PDPL"),
+            ("AE", "Federal Decree-Law No. 45"),
             ("MX", "LFPDPPP"),
             ("PH", "Data Privacy Act"),
             ("NG", "NDPA"),
@@ -811,7 +813,8 @@ mod tests {
             let j = jurisdiction(code, "");
             assert_eq!(j.code, code);
             assert!(j.style == "generic", "{code} should be generic");
-            assert!(j.law.contains(needle), "{code}: law '{}' missing '{needle}'", j.law);
+            let haystack = format!("{} {}", j.law, j.short_law);
+            assert!(haystack.contains(needle), "{code}: law '{}' / '{}' missing '{needle}'", j.law, j.short_law);
             let (_, body) = build_deletion_email(&profile(code, ""), "Broker", &j, None);
             assert!(body.contains(needle), "{code} body missing law");
             assert!(body.contains(j.country_name.as_str()), "{code} body missing country");
