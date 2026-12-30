@@ -8,6 +8,8 @@ removed, and catches re-listings so they don't come back quietly.
 
 No account. No cloud. No telemetry. Your identity profile is encrypted on your computer.
 
+[**Download the Windows installer (latest release)**](https://github.com/issacjohn/unlisted/releases/latest) · [How updates work](#updates) · [How opt-out works](#how-opt-out-works)
+
 ![Unlisted overview](docs/screenshots/02-overview.png)
 
 ## How opt-out works
@@ -180,6 +182,15 @@ exists it shows the release notes and lets you:
 - **Open release page** — for releases without an attached installer.
 
 The current version is always visible in Settings and in the sidebar footer.
+
+### Publishing a new release (for forks / future updates)
+
+1. Bump the version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`.
+2. Run `npm run tauri build` to produce `src-tauri/target/release/bundle/nsis/Unlisted_<version>_x64-setup.exe`.
+3. Commit and push, then publish a GitHub release with a `v<version>` tag and attach the installer:
+   `gh release create v<version> "<installer path>" --title "Unlisted <version>" --notes-file docs/release-notes-<version>.md`.
+4. Installed apps pick it up on the next daily check or when the user clicks **Check for updates**,
+   show the release notes, and can install, skip or open the release page.
 
 ## Support
 
