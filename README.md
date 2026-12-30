@@ -1,0 +1,200 @@
+# Unlisted
+
+**Get yourself off data broker sites — locally, privately, from any country.**
+
+Unlisted is a free, local-first desktop app (Rust + Tauri, React UI) that finds your profiles on
+people-search and data broker sites, prepares the opt-out, tracks every request until it is
+removed, and catches re-listings so they don't come back quietly.
+
+No account. No cloud. No telemetry. Your identity profile is encrypted on your computer.
+
+![Unlisted overview](docs/screenshots/02-overview.png)
+
+## How opt-out works
+
+Removing yourself from data brokers is not one button — it is the same five-step loop repeated
+across many companies. Unlisted makes the loop fast and keeps it from being forgotten:
+
+1. **Find.** Where a site allows automated checks (Spokeo today), Unlisted scans it and matches
+   only strong hits — your name **plus** a matching city, ZIP or street. Most brokers block bots
+   (Cloudflare/Akamai return 403), so for those **guided checks** open a pre-filled search in your
+   real browser and you confirm which profile is actually you. You can also log any listing
+   manually.
+2. **Prepare the removal kit.** Every listing gets the broker's own opt-out page, what they will
+   ask for, expected turnaround, difficulty, broker-specific gotchas, and a ready-to-send
+   **deletion email** written under the privacy law that applies where *you* live — with the
+   regulator you can complain to if they ignore you.
+3. **File it yourself, safely.** Unlisted opens the opt-out page (or your email app) in your
+   browser. It never submits forms behind your back and never tries to bypass CAPTCHAs or
+   email-verification. You stay in control of what is sent.
+4. **Track deadlines.** After you mark a request submitted (with its confirmation reference),
+   Unlisted records the date, sets a follow-up date from the broker's typical turnaround, and
+   tracks the legal response deadline for your jurisdiction. If the deadline passes, a follow-up
+   email citing the law is ready to copy.
+5. **Verify and re-file.** Re-scan or re-check later to mark it removed. Brokers refresh their
+   databases and removed people often come back — Unlisted detects re-listings (automatically for
+   Spokeo, or when you check in the browser), flags them as **Re-listed**, and puts the removal kit
+   one click away again.
+
+### What Unlisted does
+
+- Encrypts your vault at rest with **AES-256-GCM** and **Argon2id** key derivation.
+- Auto-scans Spokeo via its public results markup; guided browser checks for everything else.
+- Builds removal kits for **33 brokers, directories and rights portals** across the US, UK, EU,
+  Canada, Australia/NZ and global sites — with region-aware recommendations.
+- Writes country-aware deletion requests for **45+ jurisdictions** and a sensible fallback for
+  every other country.
+- Tracks every request with an audit timeline, follow-up dates and legal deadlines.
+- Exports your exposure report as CSV for your records.
+- Checks GitHub releases for updates, shows release notes, lets you skip a version or install
+  with one click.
+- Has light ("Paper") and dark ("Ink") themes, keyboard-accessible overlays and reduced-motion
+  support.
+
+### What it can't do (honestly)
+
+- Erase public records, court records, news articles or content posted by other people.
+- Un-leak breached data — change passwords and enable 2FA for that.
+- Guarantee a broker complies. It can track deadlines and escalate, but you file the request.
+- Replace legal advice. Links and broker processes change; always check a site's opt-out page
+  before submitting.
+
+## Works in any country
+
+Your **country of residence** in the Vault drives both which brokers are recommended and which
+law your deletion requests cite.
+
+- **Broker recommendations:** each registry entry lists the regions it applies to (`US`, `UK`,
+  `EU`, `CA`, `AU/NZ`, `GLOBAL`). "For you" shows your region's sites plus global ones; "All
+  regions" shows the full registry. California residents additionally get **California DROP**, the
+  state portal that reaches every registered data broker.
+- **Country-aware legal requests:** US California (CCPA/CPRA), other US states, UK GDPR, EU/EEA
+  GDPR, Switzerland (FADP), Canada (PIPEDA / Law 25), Australia (Privacy Act 1988), New Zealand
+  (Privacy Act 2020), Brazil (LGPD), Mexico (LFPDPPP), Japan (APPI), South Korea (PIPA), India
+  (DPDP Act 2023), Singapore (PDPA), South Africa (POPIA), Argentina (PDPA 25.326), Chile,
+  Colombia, Turkey (KVKK), UAE (PDPL), Saudi Arabia (PDPL), Israel, China (PIPL), Hong Kong,
+  Taiwan, Thailand, Indonesia, Philippines, Malaysia, Nigeria (NDPA), Kenya (DPA), Morocco, Egypt,
+  Vietnam, Ukraine, Russia, Peru, Uruguay, Costa Rica, Panama, Qatar, Kuwait, Jordan, Ghana,
+  Sri Lanka and more — with a generic rights request for any other country.
+- **Deadline tracking** uses that jurisdiction's response window (e.g. 30 days for GDPR/UK GDPR,
+  45 days for CCPA/CPRA) and names the authority to escalate to.
+- **International directories** in the registry: 192.com and UK Phone Book (UK), Canada411 and
+  Whitepages Canada (CA), Whitepages Australia (AU), Experian Marketing Services and My Data
+  Choices (UK), Your Online Choices (EU/UK), Google Results About You (global), plus cross-border
+  US people-search sites that commonly list Canadians.
+
+| Region | Brokers & portals in the registry |
+|---|---|
+| United States | Spokeo, Whitepages, BeenVerified, TruePeopleSearch, FastPeopleSearch, Nuwber, That'sThem, USPhoneBook, CyberBackgroundChecks, PeekYou, MyLife, Radaris, ClustrMaps, CheckPeople, PeopleFinders, PeopleConnect (Intelius / TruthFinder / Instant Checkmate / US Search), LexisNexis, Acxiom, Epsilon, LiveRamp, ZoomInfo, OptOutPrescreen, California DROP |
+| United Kingdom | 192.com, UK Phone Book, Experian Marketing Services, My Data Choices (Sagacity), UK Open Register opt-out |
+| Canada | Canada411, Whitepages Canada |
+| Australia / NZ | Whitepages Australia |
+| EU / UK | Your Online Choices |
+| Global | Google Results About You, ZoomInfo |
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Onboarding](docs/screenshots/01-onboarding.png) **Onboarding** — create the encrypted vault | ![Find me](docs/screenshots/03-find-me.png) **Find me** — recommended brokers and guided checks |
+| ![Exposures](docs/screenshots/05-exposures.png) **Exposures** — every listing, status and follow-up | ![Removal kit](docs/screenshots/06-removal-kit.png) **Removal kit** — steps, legal basis, deletion email |
+| ![Submitted request](docs/screenshots/07-submitted-request.png) **Submitted request** — follow-up date, legal deadline, verify | ![Guided check](docs/screenshots/04-guided-check.png) **Guided check** — pre-filled browser search |
+| ![Vault](docs/screenshots/08-vault.png) **Vault** — encrypted profile and country-aware rights | ![Settings](docs/screenshots/09-settings.png) **Settings** — updates, cadence, theme, support |
+| ![Update available](docs/screenshots/11-update-available.png) **Update available** — release notes, install or skip | ![Ink theme](docs/screenshots/10-overview-dark.png) **Ink theme** |
+
+Screenshots are regenerated with `npm run screenshots` (serves the built UI with its browser demo
+backend and captures at 1440×900 with Playwright, headlessly).
+
+## Privacy & security model
+
+- **Vault:** `vault.json` in the app's private data folder contains a versioned, base64 salt/nonce
+  and ciphertext. The key is derived from your password with Argon2id (19 MiB, t=2, p=1) and is
+  held only in memory while unlocked. Wrong passwords and tampered ciphertext are rejected; the
+  vault file never contains your plaintext details.
+- **Tracker:** a local SQLite database (`unlisted.db`) stores exposures, statuses, events, check
+  results and settings. It does not contain your password or encryption key.
+- **Network:** the only automatic outbound request that includes your details is the Spokeo search
+  (with a browser user agent) when you click **Run auto-scan**, plus GitHub release checks (which
+  send no personal data). Opt-out pages, listing links and emails open in your default browser.
+  There is no analytics, account or sync server.
+- **Reset / lock:** lock from the sidebar to wipe the in-memory key; reset in Settings erases the
+  vault and database.
+
+## Tech stack & architecture
+
+- **Core:** Rust 2021 + Tauri 2 (`src-tauri/`)
+  - `vault.rs` — Argon2id + AES-256-GCM encrypted profile vault
+  - `store.rs` — SQLite tracker (exposures, events, broker checks, scan runs, settings)
+  - `matcher.rs` — confidence scoring for candidate listings (name + location signals)
+  - `scanner.rs` — Spokeo JSON-LD parser + HTTP auto-scanner with graceful blocked/error handling
+  - `brokers.rs` + `resources/brokers.json` — embedded broker registry, region recommendations and
+    search-URL templating
+  - `legal.rs` — jurisdiction table, deletion-email and escalation-email generators
+  - `requests.rs` — removal-kit builder (steps, requirements, deadlines, legal basis)
+  - `updater.rs` — GitHub release checks, version comparison, safe installer download/launch
+  - `commands.rs` — the typed Tauri command surface used by the UI
+- **UI:** React 19 + TypeScript + Vite, custom CSS design system (no UI framework), bundled
+  Newsreader / Inter / JetBrains Mono fonts, Lucide icons. See [`docs/DESIGN.md`](docs/DESIGN.md).
+- **Why Rust:** local encryption, SQLite, HTTP scanning, parsing and file handling are fast and
+  memory-safe in Rust, and Tauri produces a small native desktop app with no bundled browser
+  runtime beyond the system WebView2.
+
+### Project layout
+
+```
+src/                     React UI (pages, components, styles, browser demo backend)
+src-tauri/               Rust core + Tauri config, icons, embedded resources
+  resources/brokers.json Broker registry (33 entries)
+  src/                   vault, store, matcher, scanner, brokers, legal, requests, updater, commands
+docs/screenshots/        README screenshots
+docs/DESIGN.md           Design system
+scripts/                 Icon generator, screenshot generator
+```
+
+## Development
+
+Prerequisites: Node 20+, Rust (stable), Tauri CLI (installed through npm), WebView2 on Windows.
+
+```bash
+npm install
+npm run tauri dev        # run the desktop app with hot reload
+npm run build            # type-check + build the frontend
+cargo test --manifest-path src-tauri/Cargo.toml   # Rust unit tests
+npm run screenshots      # regenerate README screenshots (headless, demo data)
+npm run tauri build      # build the Windows installer (NSIS)
+```
+
+The frontend also runs in a plain browser (`npm run dev`) using a demo backend — open
+`/?demo=onboarding`, `/?demo=locked`, `/?page=brokers`, `/?page=exposures&open=exp-spokeo`,
+`/?page=vault`, `/?page=settings` to preview each screen. Demo mode never touches the real vault.
+
+## Updates
+
+Unlisted checks the latest GitHub release (default `issacjohn/unlisted`, configurable in
+Settings) at most once a day, and has a manual **Check for updates** action. When a newer version
+exists it shows the release notes and lets you:
+
+- **Download & install update** — downloads the release installer from GitHub, launches it and
+  closes the app so the installer can replace it; your vault and history are kept.
+- **Skip this version** — hides that version until you clear the skip.
+- **Open release page** — for releases without an attached installer.
+
+The current version is always visible in Settings and in the sidebar footer.
+
+## Support
+
+Unlisted is free and has no paid tier. If it saved you some hassle, you can
+[**buy me a coffee**](https://buymeacoffee.com/issac_john) from inside the app (sidebar or
+Settings).
+
+## Roadmap
+
+- More auto-scan adapters as sites change (the adapter layer is intentionally small and testable).
+- OS notifications and scheduled background re-checks.
+- Multiple profiles for family members.
+- Optional encrypted export/import for moving between computers.
+
+## License
+
+[MIT](LICENSE) © Issac John. Unlisted is a privacy tool, not a law firm; nothing here is legal
+advice.

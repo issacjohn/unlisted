@@ -1,0 +1,650 @@
+[
+  {
+    "id": "spokeo",
+    "name": "Spokeo",
+    "category": "people-search",
+    "regions": ["US", "CA"],
+    "website": "https://www.spokeo.com",
+    "searchUrl": "https://www.spokeo.com/{NameHyphen}/{StateAbbr}/{CityHyphen}",
+    "optOutUrl": "https://www.spokeo.com/optout",
+    "method": "form",
+    "autoScan": true,
+    "adapter": "spokeo",
+    "avgDays": 3,
+    "followUpDays": 14,
+    "difficulty": "easy",
+    "requirements": ["Your Spokeo profile URL", "An email address for confirmation", "CAPTCHA"],
+    "steps": [
+      "Open spokeo.com/optout and scroll down to the 'opt out your information' section.",
+      "Paste the URL of the Spokeo profile that belongs to you.",
+      "Enter an email address, complete the CAPTCHA and submit.",
+      "Open the confirmation email and click the verification link."
+    ],
+    "notes": "Each profile URL is a separate removal request. Spokeo usually removes listings in 24-72 hours and can re-list when its data refreshes."
+  },
+  {
+    "id": "whitepages",
+    "name": "Whitepages",
+    "category": "people-search",
+    "regions": ["US", "CA"],
+    "website": "https://www.whitepages.com",
+    "searchUrl": "https://www.whitepages.com/name/{NameHyphen}/{CityHyphen}-{StateAbbr}",
+    "optOutUrl": "https://www.whitepages.com/suppression-requests",
+    "method": "form",
+    "avgDays": 7,
+    "followUpDays": 21,
+    "difficulty": "moderate",
+    "requirements": ["Your Whitepages listing URL", "A phone number for an automated verification call"],
+    "steps": [
+      "Open whitepages.com/suppression-requests and choose to remove your listing.",
+      "Paste your Whitepages profile URL and start the phone verification.",
+      "Enter the code shown during the automated call and confirm your email address."
+    ],
+    "notes": "Whitepages verifies requests with an automated phone call. Premium listings may need a separate request. Sister site 411.com has its own opt-out."
+  },
+  {
+    "id": "beenverified",
+    "name": "BeenVerified",
+    "category": "people-search",
+    "regions": ["US", "CA"],
+    "website": "https://www.beenverified.com",
+    "optOutUrl": "https://www.beenverified.com/f/optout/search",
+    "method": "form",
+    "avgDays": 3,
+    "followUpDays": 14,
+    "difficulty": "easy",
+    "requirements": ["Your BeenVerified listing", "An email address for confirmation"],
+    "steps": [
+      "Open BeenVerified's opt-out search page.",
+      "Search for your record, select it and choose to proceed with opt-out.",
+      "Enter your email address and submit.",
+      "Click the confirmation link in the email you receive."
+    ],
+    "notes": "BeenVerified also owns PeopleLooker and PeopleSmart. Check those sites separately if you find listings there; one opt-out does not always cover every brand."
+  },
+  {
+    "id": "truepeoplesearch",
+    "name": "TruePeopleSearch",
+    "category": "people-search",
+    "regions": ["US", "CA"],
+    "website": "https://www.truepeoplesearch.com",
+    "searchUrl": "https://www.truepeoplesearch.com/results?name={Name}&citystatezip={CityStateZip}",
+    "optOutUrl": "https://www.truepeoplesearch.com/removal",
+    "method": "form",
+    "avgDays": 2,
+    "followUpDays": 14,
+    "difficulty": "easy",
+    "requirements": ["Your TruePeopleSearch profile URL", "An email address for the removal link"],
+    "steps": [
+      "Find your TruePeopleSearch record and copy its URL.",
+      "Open truepeoplesearch.com/removal and enter your email to get the removal link.",
+      "Open the emailed link (it expires in 24 hours), find your record and click Remove."
+    ],
+    "notes": "The removal link expires after 24 hours. Copycat domains exist, so use only truepeoplesearch.com. The site refreshes records periodically."
+  },
+  {
+    "id": "fastpeoplesearch",
+    "name": "FastPeopleSearch",
+    "category": "people-search",
+    "regions": ["US", "CA"],
+    "website": "https://www.fastpeoplesearch.com",
+    "searchUrl": "https://www.fastpeoplesearch.com/name/{NameHyphenLower}_{CityHyphenLower}-{StateAbbrLower}",
+    "optOutUrl": "https://www.fastpeoplesearch.com/removal",
+    "method": "form",
+    "avgDays": 2,
+    "followUpDays": 14,
+    "difficulty": "easy",
+    "requirements": ["Your FastPeopleSearch profile URL", "An email address for confirmation"],
+    "steps": [
+      "Open fastpeoplesearch.com/removal and search for your record.",
+      "Select your profile, copy its URL and choose to remove it.",
+      "Enter your email address and confirm the request from your inbox."
+    ],
+    "notes": "FastPeopleSearch shares an operator with TruePeopleSearch but keeps a separate database and opt-out. Re-check after a few months."
+  },
+  {
+    "id": "nuwber",
+    "name": "Nuwber",
+    "category": "people-search",
+    "regions": ["US", "CA"],
+    "website": "https://nuwber.com",
+    "optOutUrl": "https://nuwber.com/removal/link",
+    "method": "form",
+    "avgDays": 2,
+    "followUpDays": 14,
+    "difficulty": "easy",
+    "requirements": ["Your Nuwber profile URL", "An email address for confirmation"],
+    "steps": [
+      "Search Nuwber, open your record and copy its URL.",
+      "Open nuwber.com/removal/link, paste the URL and choose Opt Out.",
+      "Enter your email and confirm the request from your inbox."
+    ],
+    "notes": "Removal is handled per profile URL. If you have several listings (for example from old addresses), each one needs its own request."
+  },
+  {
+    "id": "thatsthem",
+    "name": "That'sThem",
+    "category": "people-search",
+    "regions": ["US"],
+    "website": "https://thatsthem.com",
+    "searchUrl": "https://thatsthem.com/name/{NameHyphen}/{CityHyphen}-{StateAbbr}",
+    "optOutUrl": "https://thatsthem.com/optout",
+    "method": "form",
+    "avgDays": 3,
+    "followUpDays": 14,
+    "difficulty": "easy",
+    "requirements": ["Your That'sThem profile URL", "An email address for confirmation"],
+    "steps": [
+      "Open thatsthem.com/optout.",
+      "Paste the full URL of the profile that belongs to you.",
+      "Enter your email address and click the confirmation link."
+    ],
+    "notes": "That'sThem shows phone numbers, addresses and associates. Avoid clicking sponsored 'background report' ads while finding your listing."
+  },
+  {
+    "id": "usphonebook",
+    "name": "USPhoneBook",
+    "category": "people-search",
+    "regions": ["US"],
+    "website": "https://www.usphonebook.com",
+    "optOutUrl": "https://www.usphonebook.com/opt-out",
+    "method": "form",
+    "avgDays": 3,
+    "followUpDays": 14,
+    "difficulty": "moderate",
+    "requirements": ["Your listing details", "An email address", "CAPTCHA"],
+    "steps": [
+      "Open usphonebook.com/opt-out and tick both consent boxes.",
+      "Search for your record, enter your email address and complete the CAPTCHA.",
+      "Confirm the opt-out from the email you receive."
+    ],
+    "notes": "The opt-out form requires both consent checkboxes. Removal usually happens within 72 hours."
+  },
+  {
+    "id": "cyberbackgroundchecks",
+    "name": "CyberBackgroundChecks",
+    "category": "people-search",
+    "regions": ["US"],
+    "website": "https://www.cyberbackgroundchecks.com",
+    "optOutUrl": "https://www.cyberbackgroundchecks.com/removal",
+    "method": "form",
+    "avgDays": 2,
+    "followUpDays": 14,
+    "difficulty": "easy",
+    "requirements": ["Your profile URL", "An email address for confirmation"],
+    "steps": [
+      "Find your listing on cyberbackgroundchecks.com and copy its URL.",
+      "Open cyberbackgroundchecks.com/removal and paste the URL.",
+      "Enter your email address and confirm the removal from your inbox."
+    ],
+    "notes": "CyberBackgroundChecks is part of the same network as other find-and-click people-search sites. Removal is quick, but records can be re-added."
+  },
+  {
+    "id": "peekyou",
+    "name": "PeekYou",
+    "category": "people-search",
+    "regions": ["US", "CA"],
+    "website": "https://www.peekyou.com",
+    "searchUrl": "https://www.peekyou.com/{First}_{Last}",
+    "optOutUrl": "https://www.peekyou.com/about/contact/optout",
+    "method": "form",
+    "avgDays": 5,
+    "followUpDays": 14,
+    "difficulty": "moderate",
+    "requirements": ["Your PeekYou profile URL or username", "An email address"],
+    "steps": [
+      "Find your PeekYou profile and copy its URL.",
+      "Open PeekYou's opt-out page and paste the profile URL.",
+      "Enter your email address and submit the removal request."
+    ],
+    "notes": "PeekYou links public social media usernames to your identity. Removing your profile also removes those links from PeekYou."
+  },
+  {
+    "id": "mylife",
+    "name": "MyLife",
+    "category": "people-search",
+    "regions": ["US", "CA"],
+    "website": "https://www.mylife.com",
+    "optOutUrl": "https://www.mylife.com/ccpa/index.pubview",
+    "method": "form_or_email",
+    "email": "optout@mylife.com",
+    "avgDays": 10,
+    "followUpDays": 21,
+    "difficulty": "hard",
+    "requirements": ["Name, city, ZIP and birth year shown on the listing", "Your profile URL", "An email address"],
+    "steps": [
+      "Open MyLife's CCPA privacy request page.",
+      "Fill in your name, state, city, ZIP and the birth year shown on the listing.",
+      "Add your profile URL and email address, then submit.",
+      "If the form does not work, email optout@mylife.com with the subject 'California Privacy Rights Request' and your listing URL."
+    ],
+    "notes": "MyLife is one of the most persistent people-search sites and accepts requests from any US state. It often re-lists, so check again a few months after removal."
+  },
+  {
+    "id": "radaris",
+    "name": "Radaris",
+    "category": "people-search",
+    "regions": ["US", "CA"],
+    "website": "https://radaris.com",
+    "searchUrl": "https://radaris.com/p/{First}/{Last}/",
+    "optOutUrl": "https://radaris.com/control/privacy",
+    "method": "form",
+    "avgDays": 7,
+    "followUpDays": 21,
+    "difficulty": "hard",
+    "requirements": ["Your Radaris profile URL", "An email address", "A free account (sometimes required)"],
+    "steps": [
+      "Find your Radaris listing and copy its URL.",
+      "Open radaris.com/control/privacy and submit your removal request.",
+      "If you are forced to create an account, you can instead email Radaris's privacy team with your listing URL and a deletion request."
+    ],
+    "notes": "Radaris changed ownership in 2026 and its opt-out flow has changed several times. If the privacy page fails, send a written deletion request citing your local privacy law."
+  },
+  {
+    "id": "clustrmaps",
+    "name": "ClustrMaps",
+    "category": "people-search",
+    "regions": ["US"],
+    "website": "https://clustrmaps.com",
+    "optOutUrl": "https://clustrmaps.com/bl/opt-out",
+    "method": "form",
+    "avgDays": 3,
+    "followUpDays": 14,
+    "difficulty": "moderate",
+    "requirements": ["Your ClustrMaps profile URL", "An email address"],
+    "steps": [
+      "Find your ClustrMaps listing and copy its URL.",
+      "Paste it into the opt-out form on clustrmaps.com.",
+      "Enter your email address and confirm the request."
+    ],
+    "notes": "ClustrMaps publishes location and address history. Removal is usually quick once you paste the exact profile URL."
+  },
+  {
+    "id": "checkpeople",
+    "name": "CheckPeople",
+    "category": "people-search",
+    "regions": ["US"],
+    "website": "https://checkpeople.com",
+    "optOutUrl": "https://checkpeople.com/opt-out",
+    "method": "form",
+    "avgDays": 3,
+    "followUpDays": 14,
+    "difficulty": "easy",
+    "requirements": ["Your listing details", "An email address"],
+    "steps": [
+      "Open checkpeople.com/opt-out and search for your listing.",
+      "Select your record, enter your email address and submit.",
+      "Click the confirmation link in your inbox."
+    ],
+    "notes": "CheckPeople shows background-report style profiles. Do not buy a report to find the URL; use the opt-out search instead."
+  },
+  {
+    "id": "peoplefinders",
+    "name": "PeopleFinders",
+    "category": "people-search",
+    "regions": ["US", "CA"],
+    "website": "https://www.peoplefinders.com",
+    "optOutUrl": "https://www.peoplefinders.com/opt-out",
+    "method": "form",
+    "avgDays": 3,
+    "followUpDays": 14,
+    "difficulty": "moderate",
+    "requirements": ["Your listing details", "An email address", "CAPTCHA"],
+    "steps": [
+      "Open peoplefinders.com/opt-out and choose the public-record removal option.",
+      "Search for your record, enter your email address and complete the CAPTCHA.",
+      "Confirm the request from the email you receive."
+    ],
+    "notes": "PeopleFinders is separate from PeopleConnect (Intelius, TruthFinder and Instant Checkmate), which has its own suppression center."
+  },
+  {
+    "id": "peopleconnect",
+    "name": "PeopleConnect (Intelius, TruthFinder & Instant Checkmate)",
+    "category": "background-checks",
+    "regions": ["US"],
+    "website": "https://suppression.peopleconnect.us",
+    "optOutUrl": "https://suppression.peopleconnect.us/login",
+    "method": "form",
+    "avgDays": 5,
+    "followUpDays": 14,
+    "difficulty": "moderate",
+    "requirements": ["An email address", "Your listing URL (optional)", "A free suppression-center account"],
+    "steps": [
+      "Open the PeopleConnect Suppression Center and create a free account.",
+      "Choose the sites where you are listed: Intelius, TruthFinder, Instant Checkmate or US Search.",
+      "Search for your record, select it and submit the suppression request.",
+      "Confirm the request from the email PeopleConnect sends."
+    ],
+    "notes": "One request can cover all four PeopleConnect sites: Intelius, TruthFinder, Instant Checkmate and US Search. Keep the confirmation email in case a record returns."
+  },
+  {
+    "id": "lexisnexis",
+    "name": "LexisNexis Risk Solutions",
+    "category": "background-checks",
+    "regions": ["US"],
+    "website": "https://consumer.risk.lexisnexis.com",
+    "optOutUrl": "https://consumer.risk.lexisnexis.com/request",
+    "method": "form",
+    "avgDays": 30,
+    "followUpDays": 45,
+    "difficulty": "hard",
+    "requirements": ["Full name and address history", "Photo ID for a full report request", "Email or postal mail"],
+    "steps": [
+      "Open LexisNexis Risk Solutions' consumer request page.",
+      "Choose the opt-out or suppression option and enter your details.",
+      "Submit the request online or by mail; some requests need identity verification.",
+      "Wait up to 30 days for processing."
+    ],
+    "notes": "LexisNexis holds credit, insurance and background data, not just a people-search page. Some requests require ID verification. Never send more identity documents than they specifically ask for."
+  },
+  {
+    "id": "acxiom",
+    "name": "Acxiom",
+    "category": "marketing-data",
+    "regions": ["US"],
+    "website": "https://www.acxiom.com",
+    "optOutUrl": "https://www.acxiom.com/optout/",
+    "method": "form",
+    "avgDays": 30,
+    "followUpDays": 45,
+    "difficulty": "moderate",
+    "requirements": ["Name and address", "An email address", "Browser cookies for the online-advertising opt-out"],
+    "steps": [
+      "Open acxiom.com/optout.",
+      "Choose the opt-out that matches you: US consumer, online advertising, or data broker.",
+      "Fill in your name, address and email address, then submit.",
+      "Look for a confirmation email and keep it."
+    ],
+    "notes": "Acxiom is a wholesale data broker that supplies other companies. Opting out stops them selling your data for marketing; it does not erase public records. aboutthedata.com is Acxiom's consumer portal."
+  },
+  {
+    "id": "epsilon",
+    "name": "Epsilon",
+    "category": "marketing-data",
+    "regions": ["US"],
+    "website": "https://www.epsilon.com",
+    "optOutUrl": "https://www.epsilon.com/us/privacy-policy",
+    "method": "email",
+    "email": "optout@epsilon.com",
+    "avgDays": 30,
+    "followUpDays": 45,
+    "difficulty": "moderate",
+    "requirements": ["An email to optout@epsilon.com", "Full name and mailing address"],
+    "steps": [
+      "Email optout@epsilon.com from an address you can receive replies at.",
+      "Include your full name and mailing address and ask to be suppressed from marketing data.",
+      "Keep the reply for your records."
+    ],
+    "notes": "Epsilon mainly drives direct-mail and email marketing lists. A suppression request stops your address being rented to marketers."
+  },
+  {
+    "id": "liveramp",
+    "name": "LiveRamp",
+    "category": "marketing-data",
+    "regions": ["US"],
+    "website": "https://liveramp.com",
+    "optOutUrl": "https://liveramp.com/opt-out/",
+    "method": "form",
+    "avgDays": 20,
+    "followUpDays": 30,
+    "difficulty": "moderate",
+    "requirements": ["Name and address or email address", "CAPTCHA"],
+    "steps": [
+      "Open liveramp.com/opt-out.",
+      "Choose the opt-out category that applies to you (consumer, online, or connected TV).",
+      "Enter your details, complete the CAPTCHA and submit."
+    ],
+    "notes": "LiveRamp links offline data to online advertising identities. The opt-out suppresses marketing use of your data."
+  },
+  {
+    "id": "zoominfo",
+    "name": "ZoomInfo",
+    "category": "marketing-data",
+    "regions": ["US", "UK", "EU", "CA", "AU", "GLOBAL"],
+    "website": "https://www.zoominfo.com",
+    "optOutUrl": "https://www.zoominfo.com/trust/privacy-request",
+    "method": "form",
+    "email": "privacy@zoominfo.com",
+    "avgDays": 15,
+    "followUpDays": 30,
+    "difficulty": "moderate",
+    "requirements": ["Work email or profile URL", "Name and company"],
+    "steps": [
+      "Find your ZoomInfo profile and copy its URL.",
+      "Open ZoomInfo's privacy request page and choose 'Do Not Sell My Info' or 'Opt Out'.",
+      "Submit the form and confirm the verification email."
+    ],
+    "notes": "ZoomInfo lists business contact details and accepts rights requests from US residents and GDPR subjects worldwide. The same page handles access and deletion requests."
+  },
+  {
+    "id": "optoutprescreen",
+    "name": "OptOutPrescreen (credit bureaus)",
+    "category": "marketing-data",
+    "regions": ["US"],
+    "website": "https://www.optoutprescreen.com",
+    "optOutUrl": "https://www.optoutprescreen.com",
+    "method": "form",
+    "avgDays": 5,
+    "followUpDays": 30,
+    "difficulty": "easy",
+    "requirements": ["Name, address and date of birth"],
+    "steps": [
+      "Open optoutprescreen.com and choose the electronic opt-out (5 years) or download the permanent mail-in form.",
+      "Enter your name, address and date of birth.",
+      "Submit and save the confirmation number."
+    ],
+    "notes": "Stops pre-approved credit card and insurance offers from Equifax, Experian, TransUnion and Innovis. The electronic opt-out lasts five years; the mail-in form is permanent."
+  },
+  {
+    "id": "california-drop",
+    "name": "California DROP (Delete Act portal)",
+    "category": "portal",
+    "regions": ["US"],
+    "usStates": ["CA"],
+    "website": "https://privacy.ca.gov/drop/",
+    "optOutUrl": "https://privacy.ca.gov/drop/",
+    "method": "form",
+    "avgDays": 90,
+    "followUpDays": 45,
+    "difficulty": "easy",
+    "requirements": ["California residency (verified via California Identity Gateway)", "Name, date of birth and ZIP code", "Optional: emails and phone numbers to improve matching"],
+    "steps": [
+      "Open privacy.ca.gov/drop and verify that you live in California.",
+      "Enter your name, date of birth and ZIP code. Add emails and phone numbers so brokers can match more records.",
+      "Save your 8-digit DROP ID to check the status of your request.",
+      "Brokers must check DROP at least every 45 days and delete new matching data. First responses can take up to 90 days."
+    ],
+    "notes": "One DROP request reaches every data broker registered in California. It does not erase public records or first-party data, so keep removing people-search profiles directly. You can update your request every 45 days."
+  },
+  {
+    "id": "192-com",
+    "name": "192.com",
+    "category": "people-search",
+    "regions": ["UK"],
+    "website": "https://www.192.com/people/",
+    "optOutUrl": "https://www.192.com/c01/new-request/",
+    "method": "form",
+    "avgDays": 2,
+    "followUpDays": 14,
+    "difficulty": "easy",
+    "requirements": ["Name and full UK postcode for each address", "An email address for confirmation"],
+    "steps": [
+      "Open 192.com's online removal form at 192.com/c01/new-request/.",
+      "Enter the name(s) and full UK postcode for each address you want removed (up to five other people at the same address).",
+      "Submit and click the confirmation link in the email 192.com sends.",
+      "Repeat for each previous address if needed."
+    ],
+    "notes": "192.com says removals usually complete within 24-48 hours. It keeps a name-and-postcode suppression file. For lasting removal, also opt out of the UK open register (see the UK Open Register entry) — that is where much of its data comes from."
+  },
+  {
+    "id": "ukphonebook",
+    "name": "UK Phone Book",
+    "category": "people-search",
+    "regions": ["UK"],
+    "website": "https://www.ukphonebook.com",
+    "optOutUrl": "https://www.ukphonebook.com/remove-me",
+    "method": "form",
+    "avgDays": 3,
+    "followUpDays": 14,
+    "difficulty": "easy",
+    "requirements": ["Your listing details", "An email address"],
+    "steps": [
+      "Open ukphonebook.com/remove-me and enter the details of your listing.",
+      "Submit the removal request. UK Phone Book says it does not process requests sent through third-party sites.",
+      "Keep the confirmation email."
+    ],
+    "notes": "UK Phone Book names Sagacity Solutions and Creditsafe as data suppliers. Opting out at My Data Choices (Sagacity) as well helps stop the data being re-supplied."
+  },
+  {
+    "id": "experian-uk-marketing",
+    "name": "Experian Marketing Services (UK)",
+    "category": "marketing-data",
+    "regions": ["UK"],
+    "website": "https://www.experian.co.uk",
+    "optOutUrl": "https://www.experianmarketingservices.digital/OptOut",
+    "method": "form",
+    "avgDays": 30,
+    "followUpDays": 45,
+    "difficulty": "easy",
+    "requirements": ["Name and address", "An email address (optional)"],
+    "steps": [
+      "Open Experian Marketing Services' online opt-out form.",
+      "Choose 'All data processing for direct marketing, including any profiling', or pick specific sectors and channels.",
+      "Enter your name and address and submit."
+    ],
+    "notes": "This opts you out of Experian's marketing-data services, not your credit file. Experian keeps a suppression record so your details are not added back."
+  },
+  {
+    "id": "my-data-choices",
+    "name": "My Data Choices (Sagacity)",
+    "category": "marketing-data",
+    "regions": ["UK"],
+    "website": "https://www.mydatachoices.co.uk",
+    "optOutUrl": "https://www.mydatachoices.co.uk/",
+    "method": "form",
+    "avgDays": 30,
+    "followUpDays": 45,
+    "difficulty": "easy",
+    "requirements": ["Name and address"],
+    "steps": [
+      "Open mydatachoices.co.uk and choose 'Suppress my data'.",
+      "Enter your name and address and submit the objection to marketing processing.",
+      "Keep the confirmation."
+    ],
+    "notes": "Sagacity resells open-register data for TransUnion and supplies data to UK Phone Book. Opting out here helps stop your address being re-supplied to directories."
+  },
+  {
+    "id": "uk-open-register",
+    "name": "UK Open Register opt-out",
+    "category": "portal",
+    "regions": ["UK"],
+    "website": "https://www.gov.uk/electoral-register/opt-out-of-the-open-register",
+    "optOutUrl": "https://www.gov.uk/electoral-register/opt-out-of-the-open-register",
+    "method": "form",
+    "avgDays": 14,
+    "followUpDays": 30,
+    "difficulty": "easy",
+    "requirements": ["Your name and address", "Your local council's electoral registration office"],
+    "steps": [
+      "Open the GOV.UK guide and find your local council's electoral registration office.",
+      "Ask to opt out of the open register. It is free and does not affect your right to vote.",
+      "Keep the confirmation. 192.com, UK Phone Book and credit-agency marketing lists all name the open register as a source."
+    ],
+    "notes": "The open register can be sold to anyone. Opting out stops future copies being sold, but existing listings on directory sites still need their own removal requests."
+  },
+  {
+    "id": "canada411",
+    "name": "Canada411",
+    "category": "people-search",
+    "regions": ["CA"],
+    "website": "https://www.canada411.ca",
+    "optOutUrl": "https://canada411.ca/help.html?key=faq",
+    "method": "form",
+    "avgDays": 2,
+    "followUpDays": 14,
+    "difficulty": "easy",
+    "requirements": ["Your full name and listed phone number", "An email address", "CAPTCHA"],
+    "steps": [
+      "Open the Canada411 help page and choose 'How do I remove my listing?'.",
+      "Use the Listing Removal form: enter your full name, email address, listed phone number and a reason.",
+      "Complete the CAPTCHA and submit. Canada411 says web removal takes effect within two working days."
+    ],
+    "notes": "Removing the Canada411.ca listing does not change your print directory or 411 directory assistance listing. Ask your phone provider to make your number unlisted for that."
+  },
+  {
+    "id": "whitepages-canada",
+    "name": "Whitepages Canada",
+    "category": "people-search",
+    "regions": ["CA"],
+    "website": "https://www.whitepages.ca",
+    "optOutUrl": "https://support.whitepages.com/hc/en-us/requests/new",
+    "method": "form",
+    "avgDays": 7,
+    "followUpDays": 21,
+    "difficulty": "moderate",
+    "requirements": ["Your listing URL or details", "An email address"],
+    "steps": [
+      "Open the Whitepages support request form.",
+      "Choose 'I need to edit or remove a listing' as the issue.",
+      "Fill in your listing details and submit the request."
+    ],
+    "notes": "Whitepages Canada is separate from whitepages.com in the US. If the support form is blocked, use Whitepages Canada's privacy contact and cite PIPEDA."
+  },
+  {
+    "id": "whitepages-au",
+    "name": "Whitepages Australia",
+    "category": "people-search",
+    "regions": ["AU"],
+    "website": "https://www.whitepages.com.au",
+    "optOutUrl": "https://www.whitepages.com.au/help/privacy",
+    "method": "form",
+    "avgDays": 14,
+    "followUpDays": 30,
+    "difficulty": "moderate",
+    "requirements": ["Your listing details", "An email address"],
+    "steps": [
+      "Open Whitepages Australia's privacy page and choose the option to request access, correction or removal of your listing.",
+      "Provide your name, listing details and email address.",
+      "Submit the request and keep the confirmation. If there is no form, use the privacy contact listed on the page."
+    ],
+    "notes": "Whitepages Australia is a directory business, not the US whitepages.com. You can also ask your phone provider to keep your number unlisted."
+  },
+  {
+    "id": "your-online-choices",
+    "name": "Your Online Choices (EU/UK ad choices)",
+    "category": "portal",
+    "regions": ["EU", "UK"],
+    "website": "https://www.youronlinechoices.eu",
+    "optOutUrl": "https://www.youronlinechoices.eu/",
+    "method": "form",
+    "avgDays": 1,
+    "followUpDays": 180,
+    "difficulty": "easy",
+    "requirements": ["The browser you use"],
+    "steps": [
+      "Open youronlinechoices.eu and choose your country.",
+      "Turn off the companies you do not want to see interest-based ads from, or use the 'turn off all' control.",
+      "Repeat in each browser you use: the choice is stored in browser cookies."
+    ],
+    "notes": "This is an industry self-regulatory tool for interest-based advertising, not a legal deletion right. For erasure of data already held, use the GDPR Article 17 request in each broker's removal kit."
+  },
+  {
+    "id": "google-results-about-you",
+    "name": "Google Results About You",
+    "category": "portal",
+    "regions": ["GLOBAL"],
+    "website": "https://myactivity.google.com/results-about-you",
+    "optOutUrl": "https://myactivity.google.com/results-about-you",
+    "method": "form",
+    "avgDays": 3,
+    "followUpDays": 14,
+    "difficulty": "easy",
+    "requirements": ["A Google account", "Links to search results showing your phone number, home address or email"],
+    "steps": [
+      "Open Google Results About You and add the email addresses you use.",
+      "Review the results that show your phone number, home address or email address.",
+      "Request removal of the ones you do not want public."
+    ],
+    "notes": "Google's tool removes personal contact information from Search results in supported countries. It delists links from Google, but the page itself still exists, so also remove the listing at the source."
+  }
+]
