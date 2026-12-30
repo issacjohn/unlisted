@@ -127,6 +127,7 @@ export function regionLabel(regions: string[]): string {
     EU: 'EU',
     CA: 'Canada',
     AU: 'AU/NZ',
+    IN: 'India',
     GLOBAL: 'Global',
   };
   return regions.map((r) => map[r] ?? r).join(' · ');

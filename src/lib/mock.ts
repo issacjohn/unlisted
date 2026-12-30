@@ -12,6 +12,7 @@ import registryUk from '../../registry/UK.json';
 import registryEu from '../../registry/EU.json';
 import registryCa from '../../registry/CA.json';
 import registryAu from '../../registry/AU.json';
+import registryIn from '../../registry/IN.json';
 import registryGlobal from '../../registry/GLOBAL.json';
 import registryIndex from '../../registry/index.json';
 import type {
@@ -44,6 +45,7 @@ const BROKERS = [
   ...registryEu,
   ...registryCa,
   ...registryAu,
+  ...registryIn,
   ...registryGlobal,
 ] as unknown as Broker[];
 const REGISTRY_INDEX = registryIndex as { version: number; updatedAt: string; files: string[] };
@@ -297,7 +299,7 @@ function regionBucket(country: string): string {
   if (c === 'CA') return 'CA';
   if (c === 'AU' || c === 'NZ') return 'AU';
   if (EU.includes(c)) return 'EU';
-  return 'GLOBAL';
+  return c.length === 2 ? c : 'GLOBAL';
 }
 
 function recommended(broker: Broker, country: string, usState: string): boolean {
@@ -682,7 +684,7 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
       settings.lastScanAt = null;
       return out<void>(undefined);
     case 'get_app_info':
-      return out({ version: '0.2.0', dataDir: 'C:\\Users\\you\\AppData\\Roaming\\com.issacjohn.unlisted', platform: 'windows' });
+      return out({ version: '0.2.1', dataDir: 'C:\\Users\\you\\AppData\\Roaming\\com.issacjohn.unlisted', platform: 'windows' });
     case 'list_brokers':
       return out(BROKERS);
     case 'broker_registry_status':
@@ -920,7 +922,7 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
       const info: UpdateInfo = updateDemo
         ? {
             checked: true,
-            current: '0.2.0',
+            current: '0.2.1',
             latest: '0.3.0',
             available: true,
             notes:
@@ -935,11 +937,11 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
           }
         : {
             checked: true,
-            current: '0.2.0',
-            latest: '0.2.0',
+            current: '0.2.1',
+            latest: '0.2.1',
             available: false,
             notes:
-              'Unlisted 0.2.0\n\n- Country site list folder (641 sites) with daily GitHub updates\n- 600 registered California data brokers imported from the CPPA registry\n- Global B2B data brokers including Truecaller, Apollo.io, RocketReach, Lusha\n- Postcode auto-fill and country-aware legal requests',
+              'Unlisted 0.2.1\n\n- India country file: 21 India-specific platforms with DPDP Act steps\n- Registry format accepts two-letter country codes for future country files\n- 662 real sites across 8 country files, updated from GitHub\n- 600 registered California data brokers, global B2B brokers and curated removal kits',
             publishedAt: ago(1),
             htmlUrl: 'https://github.com/issacjohn/unlisted/releases',
             assetName: null,

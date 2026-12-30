@@ -92,6 +92,7 @@ const EMBEDDED_FILES: &[(&str, &str)] = &[
     ("EU.json", include_str!("../../registry/EU.json")),
     ("CA.json", include_str!("../../registry/CA.json")),
     ("AU.json", include_str!("../../registry/AU.json")),
+    ("IN.json", include_str!("../../registry/IN.json")),
     ("GLOBAL.json", include_str!("../../registry/GLOBAL.json")),
 ];
 
@@ -192,12 +193,14 @@ pub fn validate_broker(b: &Broker) -> Result<(), String> {
             "category must be people-search, background-checks, marketing-data, portal or data-broker",
         );
     }
-    if b.regions.is_empty()
-        || b.regions
-            .iter()
-            .any(|r| !REGION_BUCKETS.contains(&r.as_str()))
-    {
-        return err("regions must use US, UK, EU, CA, AU or GLOBAL");
+    // Regions are either one of the shared buckets or a two-letter country code
+    // (for example "IN" for India) so new country files can ship without an app update.
+    let valid_region = |r: &String| {
+        REGION_BUCKETS.contains(&r.as_str())
+            || (r.len() == 2 && r.chars().all(|c| c.is_ascii_uppercase()))
+    };
+    if b.regions.is_empty() || b.regions.iter().any(|r| !valid_region(r)) {
+        return err("regions must be US, UK, EU, CA, AU, GLOBAL or a two-letter country code");
     }
     if b.us_states
         .iter()
@@ -501,15 +504,17 @@ pub const GDPR_COUNTRIES: &[&str] = &[
 ];
 
 /// Map an ISO country code to the broker region bucket used in the registry.
-pub fn region_for_country(country: &str) -> &'static str {
+/// Countries with their own file (for example "IN") map to their own code.
+pub fn region_for_country(country: &str) -> String {
     let c = country.trim().to_uppercase();
     match c.as_str() {
-        "US" => "US",
-        "GB" => "UK",
-        "CA" => "CA",
-        "AU" | "NZ" => "AU",
-        _ if GDPR_COUNTRIES.contains(&c.as_str()) => "EU",
-        _ => "GLOBAL",
+        "US" => "US".to_string(),
+        "GB" => "UK".to_string(),
+        "CA" => "CA".to_string(),
+        "AU" | "NZ" => "AU".to_string(),
+        _ if GDPR_COUNTRIES.contains(&c.as_str()) => "EU".to_string(),
+        _ if c.len() == 2 && c.chars().all(|ch| ch.is_ascii_uppercase()) => c,
+        _ => "GLOBAL".to_string(),
     }
 }
 
@@ -530,7 +535,7 @@ pub fn recommended_for(broker: &Broker, country: &str, us_state: &str) -> bool {
         broker
             .regions
             .iter()
-            .any(|r| r == bucket || r == "GLOBAL")
+            .any(|r| r == &bucket || r == "GLOBAL")
     }
 }
 
@@ -703,6 +708,11 @@ mod tests {
             reg.iter().filter(|b| b.category == "data-broker").count() >= 500,
             "expected imported registered data brokers"
         );
+        // India has its own country file with real India-specific platforms.
+        assert!(
+            reg.iter().any(|b| b.regions == vec!["IN".to_string()]),
+            "expected India-specific entries"
+        );
     }
 
     #[test]
@@ -756,6 +766,37 @@ mod tests {
         assert!(recommended_for(&get_broker("google-results-about-you").unwrap(), "JP", ""));
         assert!(recommended_for(&get_broker("zoominfo").unwrap(), "JP", ""));
         assert!(recommended_count(&us) > 15);
+    }
+
+    #[test]
+    fn india_gets_its_own_country_file_plus_globals() {
+        assert_eq!(region_for_country("IN"), "IN");
+        assert_eq!(region_for_country("in"), "IN");
+        assert_eq!(region_for_country("US"), "US");
+        assert_eq!(region_for_country("GB"), "UK");
+
+        let all = all_brokers();
+        let india_only: Vec<&Broker> = all
+            .iter()
+            .filter(|b| b.regions.iter().any(|r| r == "IN"))
+            .collect();
+        assert!(india_only.len() >= 20, "expected India entries, got {}", india_only.len());
+        for b in &india_only {
+            assert!(b.website.starts_with("https://"), "{}", b.id);
+            assert!(b.opt_out_url.starts_with("https://"), "{}", b.id);
+            assert!(b.steps.len() >= 3, "{}", b.id);
+        }
+        // India-specific entries show for India and never for other countries.
+        assert!(recommended_for(&get_broker("justdial").unwrap(), "IN", ""));
+        assert!(recommended_for(&get_broker("justdial").unwrap(), "in", ""));
+        assert!(!recommended_for(&get_broker("justdial").unwrap(), "US", "CA"));
+        assert!(!recommended_for(&get_broker("justdial").unwrap(), "GB", ""));
+        // Global entries appear for India too.
+        assert!(recommended_for(&get_broker("truecaller").unwrap(), "IN", ""));
+        assert!(recommended_for(&get_broker("apollo").unwrap(), "IN", ""));
+        // A country with its own file no longer receives unrelated buckets.
+        assert!(!recommended_for(&get_broker("spokeo").unwrap(), "IN", ""));
+        assert!(!recommended_for(&get_broker("192-com").unwrap(), "IN", ""));
     }
 
     #[test]
@@ -818,11 +859,18 @@ mod tests {
 
     #[test]
     fn imported_registered_brokers_use_https_and_generic_steps() {
-        for b in all_brokers().iter().filter(|b| b.category == "data-broker") {
+        // The 600 brokers imported from the California registry are the category "data-broker"
+        // entries restricted to California (India entries also use "data-broker" but have no usStates).
+        let ca_registered: Vec<Broker> = all_brokers()
+            .into_iter()
+            .filter(|b| b.category == "data-broker" && b.us_states.contains(&"CA".to_string()))
+            .collect();
+        assert!(ca_registered.len() >= 500, "got {}", ca_registered.len());
+        for b in &ca_registered {
             assert!(b.website.starts_with("https://"), "{}", b.id);
             assert!(b.opt_out_url.starts_with("https://"), "{}", b.id);
-            assert!(b.us_states.contains(&"CA".to_string()), "{}", b.id);
             assert!(b.steps.len() >= 3, "{}", b.id);
+            assert!(b.requirements.len() >= 2, "{}", b.id);
         }
     }
 

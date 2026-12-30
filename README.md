@@ -42,11 +42,14 @@ across many companies. Unlisted makes the loop fast and keeps it from being forg
 
 - Encrypts your vault at rest with **AES-256-GCM** and **Argon2id** key derivation.
 - Auto-scans Spokeo via its public results markup; guided browser checks for everything else.
-- Reads its site list from a **folder of per-country JSON files** (`registry/`), including **641
+- Reads its site list from a **folder of per-country JSON files** (`registry/`), including **662
   entries**: 33 curated brokers/directories/rights portals with full removal kits, 8 global B2B
   data brokers (Truecaller, Apollo.io, RocketReach, Lusha, ContactOut, Cognism, People Data Labs,
-  LeadIQ) and **600 registered California data brokers** imported from the public CPPA registry —
-  with region-aware recommendations.
+  LeadIQ), **21 India-specific platforms** (JustDial, IndiaMART, Naukri, Hiya, CallApp, 99acres,
+  MagicBricks, Quikr, OLX India, Tofler, InstaFinancials, LeadSquared, LeadSetu, Datavanta,
+  B2B DataMart, India Biz Data, CIBIL, Experian India, Equifax India, CRIF High Mark,
+  ExportersIndia) and **600 registered California data brokers** imported from the public CPPA
+  registry — with region-aware recommendations.
 - **Site list updates from GitHub:** on first launch the bundled list is copied to the app's
   `registry/` folder; Unlisted checks `github.com/<owner>/<repo>/main/registry` once a day (or when
   you click **Update list** on Find me), validates every entry, and swaps in the new files. If
@@ -234,8 +237,15 @@ registry/
   EU.json             EU ad-choices portal
   CA.json             Canadian directories
   AU.json             Australian directories
-  GLOBAL.json         global tools and B2B data brokers (works for India and everywhere else)
+  IN.json             21 India-specific platforms (DPDP Act 2023 steps & grievance routes)
+  GLOBAL.json         global tools and B2B data brokers (works in every country)
 ```
+
+Region matching: `regions` on an entry can be `US`, `UK`, `EU`, `CA`, `AU`, `GLOBAL` or any
+two-letter ISO country code (for example `IN`). An India profile therefore gets `IN.json` entries
+plus `GLOBAL.json` — 30 sites in total — and never US/UK-only entries. Because the validator
+accepts two-letter country codes, future country files (for example `JP.json`, `BR.json`) can be
+added to GitHub and downloaded without shipping a new app build.
 
 - **How the app reads it:** at startup the files are loaded from
   `%APPDATA%\com.issacjohn.unlisted\registry\` (restored from the bundled copies on first run). The
@@ -259,6 +269,9 @@ registry/
 - California data brokers in `registry/US-registered.json` come from the public **California Privacy
   Protection Agency Data Broker Registry** (`cppa.ca.gov/data_broker_registry/registry.csv`, snapshot
   2026-12-31). Only URLs published in the filing are used; no opt-out steps are fabricated.
+- India entries in `registry/IN.json` were compiled from each provider's own website/opt-out page
+  and public India removal directories (checked 2026-12-31). Only companies that publish a
+  grievance/privacy route are listed; all cite Section 12 of the DPDP Act 2023.
 - US ZIP code and Canadian FSA city/region data derived from the BSD-licensed
   [`zipcodes`](https://github.com/davglass/zipcodes) package v8.0.0 — see
   [`src-tauri/resources/POSTCODES_LICENSE.txt`](src-tauri/resources/POSTCODES_LICENSE.txt).

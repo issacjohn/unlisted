@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-31",
   "files": [
     "US.json",
@@ -8,6 +8,7 @@
     "EU.json",
     "CA.json",
     "AU.json",
+    "IN.json",
     "GLOBAL.json"
   ]
 }
