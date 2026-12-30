@@ -1,6 +1,6 @@
 [package]
 name = "unlisted"
-version = "0.2.1"
+version = "0.2.2"
 description = "Get yourself off data broker sites. A local-first privacy desktop app."
 authors = ["Issac John"]
 edition = "2021"

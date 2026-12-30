@@ -12,7 +12,9 @@ export function regionBucket(country: string): string {
   if (c === 'CA') return 'CA';
   if (c === 'AU' || c === 'NZ') return 'AU';
   if (EU_COUNTRIES.includes(c)) return 'EU';
-  return 'GLOBAL';
+  // Countries with their own registry file (e.g. "IN" for India) match that code
+  // plus GLOBAL entries — same rule as the Rust backend.
+  return c.length === 2 ? c : 'GLOBAL';
 }
 
 export function isRecommended(broker: Broker, country: string, usState: string): boolean {

@@ -363,8 +363,24 @@ fn load_from_dir(dir: &Path) -> Result<(RegistryIndex, Vec<Broker>, String), Str
 /// Called once at startup.
 pub fn init_registry(data_dir: &Path) -> RegistryStatus {
     let dir = registry_dir(data_dir);
+    let embedded_version = serde_json::from_str::<RegistryIndex>(EMBEDDED_INDEX)
+        .map(|i| i.version)
+        .unwrap_or(0);
     if dir.join("index.json").exists() {
         if let Ok((index, brokers, source)) = load_from_dir(&dir) {
+            // If this app build ships a newer bundled list than the folder copy left by an
+            // older version, upgrade the folder automatically (a newer GitHub copy is kept).
+            if embedded_version > index.version {
+                if let Ok((eidx, ebrokers)) = load_embedded() {
+                    let files: Vec<(String, String)> = EMBEDDED_FILES
+                        .iter()
+                        .map(|(name, raw)| (name.to_string(), raw.to_string()))
+                        .collect();
+                    let _ = write_registry_files(&dir, EMBEDDED_INDEX, &files, "bundled");
+                    set_cache(eidx, ebrokers, "bundled".to_string());
+                    return snapshot(&dir);
+                }
+            }
             set_cache(index, brokers, source);
             return snapshot(&dir);
         }

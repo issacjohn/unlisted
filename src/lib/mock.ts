@@ -65,6 +65,19 @@ function inDays(days: number): string {
 }
 
 function demoProfile(): Profile {
+  if (demoMode === 'india') {
+    return {
+      fullName: 'Alex Morgan',
+      aliases: ['Alex J Morgan'],
+      dateOfBirth: '1988-04-12',
+      emails: ['alex@morganmail.com'],
+      phones: ['+91 98200 55501'],
+      addresses: [{ street: '12 Marine Drive', city: 'Mumbai', state: 'Maharashtra', zip: '400001' }],
+      country: 'IN',
+      usState: '',
+      updatedAt: ago(9),
+    };
+  }
   return {
     fullName: 'Alex Morgan',
     aliases: ['Alex J Morgan'],
@@ -363,7 +376,7 @@ function mockJurisdiction(country: string, usState: string): Jurisdiction {
   }
   return {
     code: c,
-    countryName: c,
+    countryName: c === 'IN' ? 'India' : c,
     law: 'applicable data protection and privacy laws',
     shortLaw: 'applicable privacy law',
     citation: 'your right to request deletion of personal data and to object to its processing',
@@ -684,7 +697,7 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
       settings.lastScanAt = null;
       return out<void>(undefined);
     case 'get_app_info':
-      return out({ version: '0.2.1', dataDir: 'C:\\Users\\you\\AppData\\Roaming\\com.issacjohn.unlisted', platform: 'windows' });
+      return out({ version: '0.2.2', dataDir: 'C:\\Users\\you\\AppData\\Roaming\\com.issacjohn.unlisted', platform: 'windows' });
     case 'list_brokers':
       return out(BROKERS);
     case 'broker_registry_status':
@@ -922,7 +935,7 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
       const info: UpdateInfo = updateDemo
         ? {
             checked: true,
-            current: '0.2.1',
+            current: '0.2.2',
             latest: '0.3.0',
             available: true,
             notes:
@@ -937,11 +950,11 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
           }
         : {
             checked: true,
-            current: '0.2.1',
-            latest: '0.2.1',
+            current: '0.2.2',
+            latest: '0.2.2',
             available: false,
             notes:
-              'Unlisted 0.2.1\n\n- India country file: 21 India-specific platforms with DPDP Act steps\n- Registry format accepts two-letter country codes for future country files\n- 662 real sites across 8 country files, updated from GitHub\n- 600 registered California data brokers, global B2B brokers and curated removal kits',
+              'Unlisted 0.2.2\n\n- Fix: For you India now shows all 31 sites (21 India + 10 global)\n- App updates upgrade stale bundled country lists automatically\n- Registry format accepts two-letter country codes for future country files\n- 662 real sites across 8 country files, updated from GitHub',
             publishedAt: ago(1),
             htmlUrl: 'https://github.com/issacjohn/unlisted/releases',
             assetName: null,

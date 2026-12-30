@@ -243,7 +243,7 @@ registry/
 
 Region matching: `regions` on an entry can be `US`, `UK`, `EU`, `CA`, `AU`, `GLOBAL` or any
 two-letter ISO country code (for example `IN`). An India profile therefore gets `IN.json` entries
-plus `GLOBAL.json` — 30 sites in total — and never US/UK-only entries. Because the validator
+plus `GLOBAL.json` - 31 sites in total (including ZoomInfo, which carries the GLOBAL region) - and never US/UK-only entries. Because the validator
 accepts two-letter country codes, future country files (for example `JP.json`, `BR.json`) can be
 added to GitHub and downloaded without shipping a new app build.
 
