@@ -225,3 +225,11 @@ export interface VaultStatus {
 }
 
 export type ToastKind = 'success' | 'error' | 'info';
+
+export interface PostcodeLookup {
+  city: string;
+  state: string;
+  stateAbbr: string;
+  country: string;
+  source: 'offline' | 'online' | string;
+}

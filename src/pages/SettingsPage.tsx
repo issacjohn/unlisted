@@ -81,7 +81,7 @@ export function SettingsPage() {
     }
   }
 
-  const version = appInfo?.version ?? updateInfo?.current ?? '0.1.0';
+  const version = appInfo?.version ?? updateInfo?.current ?? '0.1.1';
   const info = updateInfo;
   const hasUpdate = !!info && info.checked && info.available && !info.skipped;
   const skippedUpdate = !!info && info.checked && info.available && info.skipped;

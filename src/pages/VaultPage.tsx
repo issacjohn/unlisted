@@ -9,7 +9,8 @@ import { api } from '../lib/api';
 import { useApp } from '../state';
 import { COUNTRIES, US_STATES } from '../lib/countries';
 import { splitList } from '../lib/format';
-import { Spinner } from '../components/ui';
+import { usePostcodeLookup } from '../lib/postcode';
+import { PostcodeHint, Spinner } from '../components/ui';
 import type { Address, Profile } from '../types';
 
 function rightsHint(country: string, usState: string): string {
@@ -45,6 +46,120 @@ function toForm(profile: Profile) {
     country: profile.country || 'US',
     usState: profile.usState || '',
   };
+}
+
+function AddressRow({
+  addr,
+  index,
+  country,
+  isUs,
+  onChange,
+  onDetectState,
+  onRemove,
+  canRemove,
+}: {
+  addr: Address;
+  index: number;
+  country: string;
+  isUs: boolean;
+  onChange: (index: number, key: keyof Address, value: string) => void;
+  onDetectState: (abbr: string) => void;
+  onRemove: (index: number) => void;
+  canRemove: boolean;
+}) {
+  // Typing a ZIP / postcode fills in city and state/region automatically.
+  const { status, result } = usePostcodeLookup(country, addr.zip, (r) => {
+    if (r.city) onChange(index, 'city', r.city);
+    if (isUs) {
+      if (r.stateAbbr) {
+        onChange(index, 'state', r.stateAbbr);
+        onDetectState(r.stateAbbr);
+      }
+    } else {
+      const regionName = r.state || r.stateAbbr;
+      if (regionName) onChange(index, 'state', regionName);
+    }
+  });
+
+  const stateOptions =
+    isUs && addr.state && !US_STATES.some((s) => s.code === addr.state.toUpperCase())
+      ? [...US_STATES, { code: addr.state, name: addr.state }]
+      : US_STATES;
+
+  return (
+    <div className="address-row">
+      <label className="field">
+        <span className="field-label">Street {index === 0 ? '(current)' : '(previous)'}</span>
+        <input
+          className="input"
+          type="text"
+          placeholder="Street address (optional)"
+          value={addr.street}
+          onChange={(e) => onChange(index, 'street', e.target.value)}
+        />
+      </label>
+      <label className="field">
+        <span className="field-label">City</span>
+        <input
+          className="input"
+          type="text"
+          placeholder="City"
+          value={addr.city}
+          onChange={(e) => onChange(index, 'city', e.target.value)}
+        />
+      </label>
+      {isUs ? (
+        <label className="field">
+          <span className="field-label">State</span>
+          <select
+            className="select"
+            value={addr.state}
+            onChange={(e) => onChange(index, 'state', e.target.value)}
+          >
+            <option value="">State</option>
+            {stateOptions.map((s) => (
+              <option key={s.code} value={s.code}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <label className="field">
+          <span className="field-label">State / region</span>
+          <input
+            className="input"
+            type="text"
+            placeholder="Region"
+            value={addr.state}
+            onChange={(e) => onChange(index, 'state', e.target.value)}
+          />
+        </label>
+      )}
+      <label className="field">
+        <span className="field-label">ZIP / postcode</span>
+        <input
+          className="input"
+          type="text"
+          placeholder={isUs ? 'ZIP' : 'Postcode'}
+          value={addr.zip}
+          onChange={(e) => onChange(index, 'zip', e.target.value)}
+          autoComplete="postal-code"
+        />
+        <PostcodeHint status={status} result={result} />
+      </label>
+      <button
+        type="button"
+        className="icon-btn address-remove"
+        onClick={() => onRemove(index)}
+        disabled={!canRemove}
+        aria-label={`Remove address ${index + 1}`}
+        title="Remove address"
+      >
+        <Trash2 size={15} />
+      </button>
+    </div>
+  );
 }
 
 export function VaultPage() {
@@ -114,6 +229,10 @@ export function VaultPage() {
   }
 
   const isUs = form.country === 'US';
+  const stateOptions =
+    form.usState && !US_STATES.some((s) => s.code === form.usState)
+      ? [...US_STATES, { code: form.usState, name: form.usState }]
+      : US_STATES;
 
   return (
     <div className="page">
@@ -214,62 +333,24 @@ export function VaultPage() {
           <section className="card card-pad">
             <div className="form-card-head">
               <h2 className="form-card-title">Where you've lived</h2>
-              <p className="form-card-sub">People-search sites often keep old addresses. Add them all.</p>
+              <p className="form-card-sub">
+                People-search sites often keep old addresses. Add them all — type a ZIP / postcode and the
+                city and state fill in automatically.
+              </p>
             </div>
             <div className="address-list">
               {form.addresses.map((addr, i) => (
-                <div className="address-row" key={i}>
-                  <label className="field">
-                    <span className="field-label">Street {i === 0 ? '(current)' : '(previous)'}</span>
-                    <input
-                      className="input"
-                      type="text"
-                      placeholder="Street address (optional)"
-                      value={addr.street}
-                      onChange={(e) => updateAddress(i, 'street', e.target.value)}
-                    />
-                  </label>
-                  <label className="field">
-                    <span className="field-label">City</span>
-                    <input
-                      className="input"
-                      type="text"
-                      placeholder="City"
-                      value={addr.city}
-                      onChange={(e) => updateAddress(i, 'city', e.target.value)}
-                    />
-                  </label>
-                  <label className="field">
-                    <span className="field-label">State / region</span>
-                    <input
-                      className="input"
-                      type="text"
-                      placeholder={isUs ? 'CA' : 'Region'}
-                      value={addr.state}
-                      onChange={(e) => updateAddress(i, 'state', e.target.value)}
-                    />
-                  </label>
-                  <label className="field">
-                    <span className="field-label">ZIP / postcode</span>
-                    <input
-                      className="input"
-                      type="text"
-                      placeholder="ZIP"
-                      value={addr.zip}
-                      onChange={(e) => updateAddress(i, 'zip', e.target.value)}
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    className="icon-btn address-remove"
-                    onClick={() => removeAddress(i)}
-                    disabled={form.addresses.length === 1}
-                    aria-label={`Remove address ${i + 1}`}
-                    title="Remove address"
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                </div>
+                <AddressRow
+                  key={i}
+                  addr={addr}
+                  index={i}
+                  country={form.country}
+                  isUs={isUs}
+                  onChange={updateAddress}
+                  onDetectState={(abbr) => set('usState', abbr)}
+                  onRemove={removeAddress}
+                  canRemove={form.addresses.length > 1}
+                />
               ))}
             </div>
             <button type="button" className="btn btn-secondary btn-sm" onClick={addAddress}>
@@ -305,7 +386,7 @@ export function VaultPage() {
                   <span className="field-label">US state</span>
                   <select className="select" value={form.usState} onChange={(e) => set('usState', e.target.value)}>
                     <option value="">Select a state</option>
-                    {US_STATES.map((s) => (
+                    {stateOptions.map((s) => (
                       <option key={s.code} value={s.code}>
                         {s.name}
                       </option>
@@ -358,7 +439,7 @@ export function VaultPage() {
               <li>Argon2id key derivation from your password — the key never leaves memory.</li>
               <li>Stored only on this computer, in the app's private data folder.</li>
               <li>No account, no cloud sync, no analytics. Nothing is sold or shared.</li>
-              <li>Only the Spokeo auto-scan contacts the web; removal pages open in your browser.</li>
+              <li>Minimal network use: Spokeo auto-scan, postcode lookups for auto-fill (US &amp; Canada offline), and update checks.</li>
             </ul>
             <button type="button" className="btn btn-ink-inverse btn-sm" onClick={() => void lock()}>
               <Lock size={14} /> Lock vault now

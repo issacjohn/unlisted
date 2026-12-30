@@ -11,7 +11,8 @@ import {
 import { api } from '../lib/api';
 import { COUNTRIES, US_STATES, guessCountry } from '../lib/countries';
 import { splitList } from '../lib/format';
-import { LogoMark, Spinner, Wordmark } from '../components/ui';
+import { usePostcodeLookup } from '../lib/postcode';
+import { LogoMark, PostcodeHint, Spinner, Wordmark } from '../components/ui';
 import type { Profile } from '../types';
 
 export function AuthPage({
@@ -40,6 +41,21 @@ export function AuthPage({
   const [resetting, setResetting] = useState(false);
 
   const isUs = country === 'US';
+
+  // Auto-fill city and state/region as soon as a complete postcode is typed.
+  const { status: zipStatus, result: zipResult } = usePostcodeLookup(country, zip, (r) => {
+    if (r.city) setCity(r.city);
+    if (country === 'US') {
+      if (r.stateAbbr) setUsState(r.stateAbbr);
+    } else {
+      const regionName = r.state || r.stateAbbr;
+      if (regionName) setRegion(regionName);
+    }
+  });
+  const stateOptions =
+    usState && !US_STATES.some((s) => s.code === usState)
+      ? [...US_STATES, { code: usState, name: usState }]
+      : US_STATES;
 
   function goStep2() {
     setError(null);
@@ -369,7 +385,7 @@ export function AuthPage({
                       <span className="field-label">US state</span>
                       <select className="select" value={usState} onChange={(e) => setUsState(e.target.value)}>
                         <option value="">Select a state</option>
-                        {US_STATES.map((s) => (
+                        {stateOptions.map((s) => (
                           <option key={s.code} value={s.code}>
                             {s.name}
                           </option>
@@ -405,8 +421,13 @@ export function AuthPage({
                       type="text"
                       value={zip}
                       onChange={(e) => setZip(e.target.value)}
-                      placeholder="e.g. 94606"
+                      placeholder={isUs ? 'e.g. 94606' : 'e.g. postcode'}
+                      autoComplete="postal-code"
                     />
+                    <PostcodeHint status={zipStatus} result={zipResult} />
+                    {zipStatus === 'idle' && (
+                      <span className="field-hint">City and state fill in automatically.</span>
+                    )}
                   </label>
                   <label className="field field-span-2">
                     <span className="field-label">

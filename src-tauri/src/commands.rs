@@ -8,6 +8,7 @@ use tauri_plugin_opener::OpenerExt;
 use crate::brokers::{self, Broker};
 use crate::legal::{self, Jurisdiction};
 use crate::matcher::MatchResult;
+use crate::postcode::{self, PostcodeLookup};
 use crate::requests::{self, RemovalKit};
 use crate::scanner::{self, ScanOutcome};
 use crate::store::{self, now_iso, BrokerCheck, Event, Exposure, Settings, Store};
@@ -696,6 +697,17 @@ pub async fn run_auto_scan(state: State<'_, AppState>) -> Result<ScanSummary, St
         results,
         message,
     })
+}
+
+/// Resolve a ZIP / postal code into a city and state/region for auto-fill.
+/// Works during onboarding, so it does not require an unlocked vault.
+#[tauri::command]
+pub async fn lookup_postcode(
+    state: State<'_, AppState>,
+    country: String,
+    postcode: String,
+) -> Result<PostcodeLookup, String> {
+    postcode::lookup_postcode(&state.http, &country, &postcode).await
 }
 
 #[tauri::command]

@@ -1973,9 +1973,9 @@ a {
 }
 .address-row {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 0.75fr 0.7fr 36px;
+  grid-template-columns: 1.5fr 1fr 0.85fr 0.75fr 36px;
   gap: 9px;
-  align-items: end;
+  align-items: start;
 }
 .address-row .field-label {
   font-size: 11px;
@@ -1983,7 +1983,20 @@ a {
   font-weight: 500;
 }
 .address-remove {
-  margin-bottom: 3px;
+  margin-top: 25px;
+}
+
+.postcode-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.4;
+}
+.postcode-hint-ok {
+  color: var(--ok);
+}
+.postcode-hint-miss {
+  color: var(--muted);
 }
 
 .rights-note {

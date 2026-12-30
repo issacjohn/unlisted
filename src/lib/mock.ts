@@ -16,6 +16,7 @@ import type {
   ExposureDetail,
   Jurisdiction,
   NextAction,
+  PostcodeLookup,
   Profile,
   ProfileField,
   RemovalKit,
@@ -614,7 +615,7 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
       settings.lastScanAt = null;
       return out<void>(undefined);
     case 'get_app_info':
-      return out({ version: '0.1.0', dataDir: 'C:\\Users\\you\\AppData\\Roaming\\com.issacjohn.unlisted', platform: 'windows' });
+      return out({ version: '0.1.1', dataDir: 'C:\\Users\\you\\AppData\\Roaming\\com.issacjohn.unlisted', platform: 'windows' });
     case 'list_brokers':
       return out(BROKERS);
     case 'list_exposures':
@@ -648,6 +649,79 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
         message,
       };
       return out(summary);
+    }
+    case 'lookup_postcode': {
+      const country = String(args.country ?? '').trim().toUpperCase();
+      const rawPostcode = String(args.postcode ?? '').trim().toUpperCase();
+      if (country.length !== 2) throw new Error('Choose a country first.');
+      if (!rawPostcode) throw new Error('Enter a postcode first.');
+      await delay(320);
+      const us: Record<string, [string, string, string]> = {
+        '94606': ['Oakland', 'California', 'CA'],
+        '90210': ['Beverly Hills', 'California', 'CA'],
+        '94103': ['San Francisco', 'California', 'CA'],
+        '10001': ['New York', 'New York', 'NY'],
+        '78701': ['Austin', 'Texas', 'TX'],
+        '60601': ['Chicago', 'Illinois', 'IL'],
+        '33101': ['Miami', 'Florida', 'FL'],
+        '98101': ['Seattle', 'Washington', 'WA'],
+        '80202': ['Denver', 'Colorado', 'CO'],
+        '30301': ['Atlanta', 'Georgia', 'GA'],
+        '02108': ['Boston', 'Massachusetts', 'MA'],
+        '19103': ['Philadelphia', 'Pennsylvania', 'PA'],
+        '20001': ['Washington', 'District of Columbia', 'DC'],
+        '89101': ['Las Vegas', 'Nevada', 'NV'],
+        '85001': ['Phoenix', 'Arizona', 'AZ'],
+        '37201': ['Nashville', 'Tennessee', 'TN'],
+      };
+      const ca: Record<string, [string, string, string]> = {
+        K1A: ['Ottawa', 'Ontario', 'ON'],
+        M5V: ['Downtown Toronto', 'Ontario', 'ON'],
+        V6B: ['Vancouver', 'British Columbia', 'BC'],
+        H2Y: ['Montreal', 'Quebec', 'QC'],
+      };
+      const gb: Record<string, [string, string, string]> = {
+        SW1A: ['Westminster', 'England', 'ENG'],
+        M1: ['Manchester', 'England', 'ENG'],
+        EH1: ['Edinburgh', 'Scotland', 'SCT'],
+      };
+      const misc: Record<string, [string, string, string]> = {
+        'DE|10115': ['Berlin', 'Berlin', 'BE'],
+        'DE|80331': ['Munich', 'Bavaria', 'BY'],
+        'AU|2000': ['Sydney', 'New South Wales', 'NSW'],
+        'AU|3000': ['Melbourne', 'Victoria', 'VIC'],
+        'IN|110001': ['New Delhi', 'Delhi', 'DL'],
+        'FR|75001': ['Paris', 'Ile-de-France', 'IDF'],
+        'NL|1012': ['Amsterdam', 'North Holland', 'NH'],
+      };
+      let hit: [string, string, string] | undefined;
+      if (country === 'US') {
+        hit = us[rawPostcode.replace(/\D/g, '').slice(0, 5)];
+      } else if (country === 'CA') {
+        hit = ca[rawPostcode.replace(/[^A-Z0-9]/g, '').slice(0, 3)];
+      } else if (country === 'GB') {
+        const compact = rawPostcode.replace(/\s+/g, '');
+        const outward = rawPostcode.includes(' ')
+          ? rawPostcode.split(' ')[0]
+          : compact.length > 3
+            ? compact.slice(0, compact.length - 3)
+            : compact;
+        hit = gb[outward];
+      } else if (country === 'NL') {
+        hit = misc[`NL|${rawPostcode.replace(/\D/g, '').slice(0, 4)}`];
+      } else {
+        hit = misc[`${country}|${rawPostcode.replace(/\s+/g, '')}`];
+      }
+      if (!hit) {
+        throw new Error('No match found for that postcode. Check it, or enter your city and state manually.');
+      }
+      return out<PostcodeLookup>({
+        city: hit[0],
+        state: hit[1],
+        stateAbbr: hit[2],
+        country,
+        source: 'offline',
+      });
     }
     case 'build_search_url':
       return out(mockSearchUrl(brokerById(String(args.brokerId))));
@@ -764,7 +838,7 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
       const info: UpdateInfo = updateDemo
         ? {
             checked: true,
-            current: '0.1.0',
+            current: '0.1.1',
             latest: '0.2.0',
             available: true,
             notes:
@@ -779,11 +853,11 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
           }
         : {
             checked: true,
-            current: '0.1.0',
-            latest: '0.1.0',
+            current: '0.1.1',
+            latest: '0.1.1',
             available: false,
             notes:
-              'Unlisted 0.1.0 - first public release.\n\n- Encrypted local vault\n- Auto-scan and guided browser checks\n- Country-aware deletion requests\n- Removal tracker with follow-ups',
+              'Unlisted 0.1.1\n\n- Postcode auto-fill for city and state/region (offline for US & Canada)\n- US state dropdown populated from your ZIP\n- Encrypted local vault, auto-scan and guided checks\n- Country-aware deletion requests and removal tracker',
             publishedAt: ago(1),
             htmlUrl: 'https://github.com/issacjohn/unlisted/releases',
             assetName: null,

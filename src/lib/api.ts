@@ -8,6 +8,7 @@ import type {
   EventItem,
   Exposure,
   ExposureDetail,
+  PostcodeLookup,
   Profile,
   ScanSummary,
   Settings,
@@ -44,6 +45,8 @@ export const api = {
   listEvents: (limit = 50) => call<EventItem[]>('list_events', { limit }),
   getDashboard: () => call<Dashboard>('get_dashboard'),
   runAutoScan: () => call<ScanSummary>('run_auto_scan'),
+  lookupPostcode: (country: string, postcode: string) =>
+    call<PostcodeLookup>('lookup_postcode', { country, postcode }),
   buildSearchUrl: (brokerId: string) => call<string>('build_search_url', { brokerId }),
 
   logExposure: (args: {

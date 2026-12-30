@@ -160,6 +160,20 @@ try {
     await page.screenshot({ path: target, animations: 'disabled' });
     console.log(`captured ${shot.file} — ${shot.description}`);
   }
+  // Interactive shot: onboarding step 2 with postcode auto-fill in action.
+  await page.goto(`http://127.0.0.1:${PORT}/?demo=onboarding&theme=light`, { waitUntil: 'networkidle' });
+  const pwInputs = page.locator('.auth-card input[type="password"]');
+  await pwInputs.nth(0).fill('correct horse battery');
+  await pwInputs.nth(1).fill('correct horse battery');
+  await page.getByRole('button', { name: /Continue/ }).click();
+  await page.locator('.auth-card input[placeholder="e.g. Alex Morgan"]').fill('Alex Morgan');
+  await page.locator('.auth-card input[placeholder="e.g. 94606"]').fill('94606');
+  await page.waitForSelector('.auth-card .postcode-hint-ok', { timeout: 8000 });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(outDir, '01b-onboarding-autofill.png'), animations: 'disabled' });
+  console.log('captured 01b-onboarding-autofill.png — Onboarding with ZIP auto-filling city and state');
+
   await context.close();
 } finally {
   await browser.close();

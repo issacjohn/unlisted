@@ -46,6 +46,11 @@ across many companies. Unlisted makes the loop fast and keeps it from being forg
   Canada, Australia/NZ and global sites — with region-aware recommendations.
 - Writes country-aware deletion requests for **45+ jurisdictions** and a sensible fallback for
   every other country.
+- **Postcode auto-fill:** type a ZIP / postcode in onboarding or the Vault and the city and
+  state/region fill in automatically. US ZIP codes (42,555) and Canadian FSAs are matched
+  offline from a bundled dataset; other countries use a postcode lookup (GB outward codes, CA
+  FSAs, NL, DE, AU, IN, FR and more). US addresses use a populated State dropdown, and the ZIP
+  also sets your US state for CCPA/CPRA wording.
 - Tracks every request with an audit timeline, follow-up dates and legal deadlines.
 - Exports your exposure report as CSV for your records.
 - Checks GitHub releases for updates, shows release notes, lets you skip a version or install
@@ -98,11 +103,12 @@ law your deletion requests cite.
 
 | | |
 |---|---|
-| ![Onboarding](docs/screenshots/01-onboarding.png) **Onboarding** — create the encrypted vault | ![Find me](docs/screenshots/03-find-me.png) **Find me** — recommended brokers and guided checks |
-| ![Exposures](docs/screenshots/05-exposures.png) **Exposures** — every listing, status and follow-up | ![Removal kit](docs/screenshots/06-removal-kit.png) **Removal kit** — steps, legal basis, deletion email |
-| ![Submitted request](docs/screenshots/07-submitted-request.png) **Submitted request** — follow-up date, legal deadline, verify | ![Guided check](docs/screenshots/04-guided-check.png) **Guided check** — pre-filled browser search |
+| ![Onboarding](docs/screenshots/01-onboarding.png) **Onboarding** — create the encrypted vault | ![ZIP auto-fill](docs/screenshots/01b-onboarding-autofill.png) **Postcode auto-fill** — ZIP fills city and state |
+| ![Find me](docs/screenshots/03-find-me.png) **Find me** — recommended brokers and guided checks | ![Exposures](docs/screenshots/05-exposures.png) **Exposures** — every listing, status and follow-up |
+| ![Removal kit](docs/screenshots/06-removal-kit.png) **Removal kit** — steps, legal basis, deletion email | ![Submitted request](docs/screenshots/07-submitted-request.png) **Submitted request** — follow-up date, legal deadline, verify |
+| ![Guided check](docs/screenshots/04-guided-check.png) **Guided check** — pre-filled browser search | ![Update available](docs/screenshots/11-update-available.png) **Update available** — release notes, install or skip |
 | ![Vault](docs/screenshots/08-vault.png) **Vault** — encrypted profile and country-aware rights | ![Settings](docs/screenshots/09-settings.png) **Settings** — updates, cadence, theme, support |
-| ![Update available](docs/screenshots/11-update-available.png) **Update available** — release notes, install or skip | ![Ink theme](docs/screenshots/10-overview-dark.png) **Ink theme** |
+| ![Ink theme](docs/screenshots/10-overview-dark.png) **Ink theme** | |
 
 Screenshots are regenerated with `npm run screenshots` (serves the built UI with its browser demo
 backend and captures at 1440×900 with Playwright, headlessly).
@@ -115,10 +121,12 @@ backend and captures at 1440×900 with Playwright, headlessly).
   vault file never contains your plaintext details.
 - **Tracker:** a local SQLite database (`unlisted.db`) stores exposures, statuses, events, check
   results and settings. It does not contain your password or encryption key.
-- **Network:** the only automatic outbound request that includes your details is the Spokeo search
-  (with a browser user agent) when you click **Run auto-scan**, plus GitHub release checks (which
-  send no personal data). Opt-out pages, listing links and emails open in your default browser.
-  There is no analytics, account or sync server.
+- **Network:** automatic requests are: the Spokeo search when you click **Run auto-scan**;
+  postcode lookups for auto-fill (US ZIP and Canadian FSA lookups are matched offline from the
+  bundled dataset, so they never leave your computer; for other countries only the country code
+  and postcode are sent to `api.zippopotam.us`); and GitHub release checks. Opt-out pages,
+  listing links and emails open in your default browser. There is no analytics, account or sync
+  server.
 - **Reset / lock:** lock from the sidebar to wipe the in-memory key; reset in Settings erases the
   vault and database.
 
@@ -131,6 +139,8 @@ backend and captures at 1440×900 with Playwright, headlessly).
   - `scanner.rs` — Spokeo JSON-LD parser + HTTP auto-scanner with graceful blocked/error handling
   - `brokers.rs` + `resources/brokers.json` — embedded broker registry, region recommendations and
     search-URL templating
+  - `postcode.rs` + `resources/postcodes.json` — offline US ZIP (42,555) and Canadian FSA (1,620)
+    lookups with a zippopotam.us fallback for other countries
   - `legal.rs` — jurisdiction table, deletion-email and escalation-email generators
   - `requests.rs` — removal-kit builder (steps, requirements, deadlines, legal basis)
   - `updater.rs` — GitHub release checks, version comparison, safe installer download/launch
@@ -204,6 +214,13 @@ Settings).
 - OS notifications and scheduled background re-checks.
 - Multiple profiles for family members.
 - Optional encrypted export/import for moving between computers.
+
+## Data credits
+
+- US ZIP code and Canadian FSA city/region data derived from the BSD-licensed
+  [`zipcodes`](https://github.com/davglass/zipcodes) package v8.0.0 — see
+  [`src-tauri/resources/POSTCODES_LICENSE.txt`](src-tauri/resources/POSTCODES_LICENSE.txt).
+- International postcode fallback: [zippopotam.us](https://www.zippopotam.us/).
 
 ## License
 

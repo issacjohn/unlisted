@@ -2,6 +2,7 @@ mod brokers;
 mod commands;
 mod legal;
 mod matcher;
+mod postcode;
 mod requests;
 mod scanner;
 mod store;
@@ -57,6 +58,7 @@ pub fn run() {
             commands::list_events,
             commands::get_dashboard,
             commands::run_auto_scan,
+            commands::lookup_postcode,
             commands::build_search_url,
             commands::log_exposure,
             commands::mark_not_listed,

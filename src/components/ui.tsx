@@ -1,4 +1,5 @@
 import {
+  Check,
   FileSearch,
   Globe2,
   Loader2,
@@ -7,7 +8,8 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import type { Category, ExposureStatus } from '../types';
+import type { Category, ExposureStatus, PostcodeLookup } from '../types';
+import type { PostcodeStatus } from '../lib/postcode';
 import { statusLabel } from '../lib/format';
 
 export function LogoMark({ size = 30 }: { size?: number }) {
@@ -72,6 +74,40 @@ export function StatusPill({
 
 export function Spinner({ size = 16, className = '' }: { size?: number; className?: string }) {
   return <Loader2 size={size} className={`spin ${className}`} aria-hidden="true" />;
+}
+
+/** Small status line shown under a ZIP / postcode field during auto-fill. */
+export function PostcodeHint({
+  status,
+  result,
+}: {
+  status: PostcodeStatus;
+  result: PostcodeLookup | null;
+}) {
+  if (status === 'looking') {
+    return (
+      <span className="field-hint postcode-hint" role="status">
+        <Spinner size={11} /> Looking up city and state…
+      </span>
+    );
+  }
+  if (status === 'found' && result) {
+    const where = [result.city, result.state || result.stateAbbr].filter(Boolean).join(', ');
+    return (
+      <span className="field-hint postcode-hint postcode-hint-ok" role="status">
+        <Check size={12} /> Auto-filled {where}
+        {result.source === 'offline' ? ' · offline' : ''}
+      </span>
+    );
+  }
+  if (status === 'notfound') {
+    return (
+      <span className="field-hint postcode-hint postcode-hint-miss" role="status">
+        No match found — enter city and state manually.
+      </span>
+    );
+  }
+  return null;
 }
 
 export function Toggle({
