@@ -114,7 +114,7 @@ export function Sidebar() {
       </div>
 
       <div className="sidebar-meta">
-        <span>v{appInfo?.version ?? '0.1.1'}</span>
+        <span>v{appInfo?.version ?? '0.2.0'}</span>
         {hasUpdate ? (
           <button type="button" className="sidebar-update" onClick={() => navigate('settings')}>
             Update ready

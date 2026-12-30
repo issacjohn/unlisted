@@ -1,0 +1,122 @@
+[
+  {
+    "id": "192-com",
+    "name": "192.com",
+    "category": "people-search",
+    "regions": [
+      "UK"
+    ],
+    "website": "https://www.192.com/people/",
+    "optOutUrl": "https://www.192.com/c01/new-request/",
+    "method": "form",
+    "avgDays": 2,
+    "followUpDays": 14,
+    "difficulty": "easy",
+    "requirements": [
+      "Name and full UK postcode for each address",
+      "An email address for confirmation"
+    ],
+    "steps": [
+      "Open 192.com's online removal form at 192.com/c01/new-request/.",
+      "Enter the name(s) and full UK postcode for each address you want removed (up to five other people at the same address).",
+      "Submit and click the confirmation link in the email 192.com sends.",
+      "Repeat for each previous address if needed."
+    ],
+    "notes": "192.com says removals usually complete within 24-48 hours. It keeps a name-and-postcode suppression file. For lasting removal, also opt out of the UK open register (see the UK Open Register entry) — that is where much of its data comes from."
+  },
+  {
+    "id": "ukphonebook",
+    "name": "UK Phone Book",
+    "category": "people-search",
+    "regions": [
+      "UK"
+    ],
+    "website": "https://www.ukphonebook.com",
+    "optOutUrl": "https://www.ukphonebook.com/remove-me",
+    "method": "form",
+    "avgDays": 3,
+    "followUpDays": 14,
+    "difficulty": "easy",
+    "requirements": [
+      "Your listing details",
+      "An email address"
+    ],
+    "steps": [
+      "Open ukphonebook.com/remove-me and enter the details of your listing.",
+      "Submit the removal request. UK Phone Book says it does not process requests sent through third-party sites.",
+      "Keep the confirmation email."
+    ],
+    "notes": "UK Phone Book names Sagacity Solutions and Creditsafe as data suppliers. Opting out at My Data Choices (Sagacity) as well helps stop the data being re-supplied."
+  },
+  {
+    "id": "experian-uk-marketing",
+    "name": "Experian Marketing Services (UK)",
+    "category": "marketing-data",
+    "regions": [
+      "UK"
+    ],
+    "website": "https://www.experian.co.uk",
+    "optOutUrl": "https://www.experianmarketingservices.digital/OptOut",
+    "method": "form",
+    "avgDays": 30,
+    "followUpDays": 45,
+    "difficulty": "easy",
+    "requirements": [
+      "Name and address",
+      "An email address (optional)"
+    ],
+    "steps": [
+      "Open Experian Marketing Services' online opt-out form.",
+      "Choose 'All data processing for direct marketing, including any profiling', or pick specific sectors and channels.",
+      "Enter your name and address and submit."
+    ],
+    "notes": "This opts you out of Experian's marketing-data services, not your credit file. Experian keeps a suppression record so your details are not added back."
+  },
+  {
+    "id": "my-data-choices",
+    "name": "My Data Choices (Sagacity)",
+    "category": "marketing-data",
+    "regions": [
+      "UK"
+    ],
+    "website": "https://www.mydatachoices.co.uk",
+    "optOutUrl": "https://www.mydatachoices.co.uk/",
+    "method": "form",
+    "avgDays": 30,
+    "followUpDays": 45,
+    "difficulty": "easy",
+    "requirements": [
+      "Name and address"
+    ],
+    "steps": [
+      "Open mydatachoices.co.uk and choose 'Suppress my data'.",
+      "Enter your name and address and submit the objection to marketing processing.",
+      "Keep the confirmation."
+    ],
+    "notes": "Sagacity resells open-register data for TransUnion and supplies data to UK Phone Book. Opting out here helps stop your address being re-supplied to directories."
+  },
+  {
+    "id": "uk-open-register",
+    "name": "UK Open Register opt-out",
+    "category": "portal",
+    "regions": [
+      "UK"
+    ],
+    "website": "https://www.gov.uk/electoral-register/opt-out-of-the-open-register",
+    "optOutUrl": "https://www.gov.uk/electoral-register/opt-out-of-the-open-register",
+    "method": "form",
+    "avgDays": 14,
+    "followUpDays": 30,
+    "difficulty": "easy",
+    "requirements": [
+      "Your name and address",
+      "Your local council's electoral registration office"
+    ],
+    "steps": [
+      "Open the GOV.UK guide and find your local council's electoral registration office.",
+      "Ask to opt out of the open register. It is free and does not affect your right to vote.",
+      "Keep the confirmation. 192.com, UK Phone Book and credit-agency marketing lists all name the open register as a source."
+    ],
+    "notes": "The open register can be sold to anyone. Opting out stops future copies being sold, but existing listings on directory sites still need their own removal requests."
+  }
+]

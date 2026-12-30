@@ -6,7 +6,14 @@
  * provides the same commands backed by realistic in-memory demo data.
  * It is never used inside the desktop app.
  */
-import brokersJson from '../../src-tauri/resources/brokers.json';
+import registryUs from '../../registry/US.json';
+import registryUsRegistered from '../../registry/US-registered.json';
+import registryUk from '../../registry/UK.json';
+import registryEu from '../../registry/EU.json';
+import registryCa from '../../registry/CA.json';
+import registryAu from '../../registry/AU.json';
+import registryGlobal from '../../registry/GLOBAL.json';
+import registryIndex from '../../registry/index.json';
 import type {
   Broker,
   BrokerCheck,
@@ -15,6 +22,7 @@ import type {
   Exposure,
   ExposureDetail,
   Jurisdiction,
+  MailboxStatus,
   NextAction,
   PostcodeLookup,
   Profile,
@@ -22,11 +30,23 @@ import type {
   RemovalKit,
   ScanSummary,
   Settings,
+  Subscription,
+  SubscriptionScanSummary,
+  UnsubscribeOutcome,
   UpdateInfo,
   VaultStatus,
 } from '../types';
 
-const BROKERS = brokersJson as unknown as Broker[];
+const BROKERS = [
+  ...registryUs,
+  ...registryUsRegistered,
+  ...registryUk,
+  ...registryEu,
+  ...registryCa,
+  ...registryAu,
+  ...registryGlobal,
+] as unknown as Broker[];
+const REGISTRY_INDEX = registryIndex as { version: number; updatedAt: string; files: string[] };
 const params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
 const demoMode = params.get('demo');
 
@@ -214,6 +234,53 @@ function seedEvents(): EventItem[] {
     .sort((a, b) => a.ts.localeCompare(b.ts));
 }
 let events: EventItem[] = seedEvents();
+
+// ---- Inbox / subscriptions demo state ----
+let mockRegistryCheckedAt: string | null = ago(1);
+
+function registryStatusObj(updated = false, message = ''): Record<string, unknown> {
+  return {
+    source: 'github',
+    version: REGISTRY_INDEX.version,
+    updatedAt: REGISTRY_INDEX.updatedAt,
+    count: BROKERS.length,
+    folder: 'C:\\Users\\you\\AppData\\Roaming\\com.issacjohn.unlisted\\registry',
+    files: REGISTRY_INDEX.files,
+    lastCheckedAt: mockRegistryCheckedAt,
+    updated,
+    message,
+  };
+}
+
+let mailboxConnected = demoMode !== 'mailbox-off';
+let mailboxEmail: string | null = mailboxConnected ? 'alex@morganmail.com' : null;
+let mailboxLastScanAt: string | null = mailboxConnected ? ago(1) : null;
+let subscriptions: Subscription[] = [
+  { id: 'news@weeklydispatch.co', name: 'The Weekly Dispatch', email: 'news@weeklydispatch.co', domain: 'weeklydispatch.co', messageCount: 23, lastReceived: ago(1), lastSubject: 'Inside the press: what we are reading this week', unsubMethod: 'one_click', unsubTarget: 'https://weeklydispatch.co/unsubscribe?t=abc123', status: 'found', updatedAt: ago(1) },
+  { id: 'updates@cloudpilot.io', name: 'CloudPilot', email: 'updates@cloudpilot.io', domain: 'cloudpilot.io', messageCount: 31, lastReceived: ago(0, 5), lastSubject: 'Your January workspace digest', unsubMethod: 'one_click', unsubTarget: 'https://cloudpilot.io/unsub/tok_9f8e7d', status: 'found', updatedAt: ago(0, 5) },
+  { id: 'noreply@recipesdaily.com', name: 'Recipe of the Day', email: 'noreply@recipesdaily.com', domain: 'recipesdaily.com', messageCount: 48, lastReceived: ago(0, 9), lastSubject: '15-minute lemon garlic pasta', unsubMethod: 'http', unsubTarget: 'https://recipesdaily.com/preferences?u=7712', status: 'found', updatedAt: ago(0, 9) },
+  { id: 'deals@trailrunnergear.com', name: 'Trailrunner Gear', email: 'deals@trailrunnergear.com', domain: 'trailrunnergear.com', messageCount: 14, lastReceived: ago(2), lastSubject: 'Weekend sale: 20% off trail shoes', unsubMethod: 'http', unsubTarget: 'https://trailrunnergear.com/unsubscribe?e=alex', status: 'found', updatedAt: ago(2) },
+  { id: 'promo@travelsteals.com', name: 'Travel Steals', email: 'promo@travelsteals.com', domain: 'travelsteals.com', messageCount: 18, lastReceived: ago(3), lastSubject: 'Flash fares to Lisbon from $299', unsubMethod: 'one_click', unsubTarget: 'https://travelsteals.com/one-click?token=tt77', status: 'failed', updatedAt: ago(1) },
+  { id: 'hello@northwindbooks.com', name: 'Northwind Books', email: 'hello@northwindbooks.com', domain: 'northwindbooks.com', messageCount: 9, lastReceived: ago(4), lastSubject: 'New arrivals: winter reading list', unsubMethod: 'mailto', unsubTarget: 'mailto:unsubscribe@northwindbooks.com?subject=unsubscribe', status: 'found', updatedAt: ago(4) },
+  { id: 'marketing@localdeals.example', name: 'Neighborhood Deals', email: 'marketing@localdeals.example', domain: 'localdeals.example', messageCount: 6, lastReceived: ago(6), lastSubject: 'This week near Oakland', unsubMethod: 'none', unsubTarget: null, status: 'manual', updatedAt: ago(2) },
+  { id: 'offers@pulsefit.app', name: 'Pulse Fitness', email: 'offers@pulsefit.app', domain: 'pulsefit.app', messageCount: 12, lastReceived: ago(12), lastSubject: 'Your membership perks this month', unsubMethod: 'one_click', unsubTarget: 'https://pulsefit.app/unsub/123', status: 'unsubscribed', updatedAt: ago(9) },
+];
+
+function mailboxStatusObj(): MailboxStatus {
+  return {
+    connected: mailboxConnected,
+    email: mailboxEmail,
+    provider: mailboxConnected ? 'gmail' : null,
+    imapHost: mailboxConnected ? 'imap.gmail.com' : null,
+    smtpHost: mailboxConnected ? 'smtp.gmail.com' : null,
+    lastScanAt: mailboxLastScanAt,
+  };
+}
+
+function sortedSubscriptions(): Subscription[] {
+  const rank: Record<string, number> = { found: 0, failed: 1, manual: 2, unsubscribed: 3 };
+  return [...subscriptions].sort((a, b) => (rank[a.status] - rank[b.status]) || (b.messageCount - a.messageCount));
+}
 
 function brokerById(id: string): Broker {
   const b = BROKERS.find((x) => x.id === id);
@@ -615,9 +682,24 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
       settings.lastScanAt = null;
       return out<void>(undefined);
     case 'get_app_info':
-      return out({ version: '0.1.1', dataDir: 'C:\\Users\\you\\AppData\\Roaming\\com.issacjohn.unlisted', platform: 'windows' });
+      return out({ version: '0.2.0', dataDir: 'C:\\Users\\you\\AppData\\Roaming\\com.issacjohn.unlisted', platform: 'windows' });
     case 'list_brokers':
       return out(BROKERS);
+    case 'broker_registry_status':
+      return out(registryStatusObj(false, 'The site list is loaded from your registry folder.'));
+    case 'update_broker_registry': {
+      await delay(600);
+      mockRegistryCheckedAt = iso(new Date());
+      const force = args.force === true;
+      return out(
+        registryStatusObj(
+          false,
+          force
+            ? `Site list is up to date (v${REGISTRY_INDEX.version}, ${BROKERS.length} sites).`
+            : 'Site list is up to date.',
+        ),
+      );
+    }
     case 'list_exposures':
       return out([...exposures].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
     case 'list_broker_checks':
@@ -838,26 +920,26 @@ export async function mockInvoke<T>(cmd: string, args: Record<string, unknown> =
       const info: UpdateInfo = updateDemo
         ? {
             checked: true,
-            current: '0.1.1',
-            latest: '0.2.0',
+            current: '0.2.0',
+            latest: '0.3.0',
             available: true,
             notes:
-              'Unlisted 0.2.0\n\nNew\n- Guided browser checks now remember the last site you opened\n- Additional UK and Canadian directory entries\n- Faster auto-scan matching with ZIP+4 support\n\nFixed\n- Follow-up dates now respect your local timezone\n- Dark theme contrast on legal panels',
+              'Unlisted 0.3.0\n\nNew\n- Auto mode: automatic find and verify, one-click Unsubscribe\n- Inbox unsubscribes: link your email to find and leave mailing lists\n- More country lists imported from public data broker registries\n\nFixed\n- Follow-up dates respect your local timezone\n- Better matching for alternate names on listings',
             publishedAt: new Date(Date.now() - 3 * 3_600_000).toISOString(),
-            htmlUrl: 'https://github.com/issacjohn/unlisted/releases/tag/v0.2.0',
-            assetName: 'Unlisted_0.2.0_x64-setup.exe',
-            assetUrl: 'https://github.com/issacjohn/unlisted/releases/download/v0.2.0/Unlisted_0.2.0_x64-setup.exe',
-            skipped: settings.skippedVersion === '0.2.0',
+            htmlUrl: 'https://github.com/issacjohn/unlisted/releases/tag/v0.3.0',
+            assetName: 'Unlisted_0.3.0_x64-setup.exe',
+            assetUrl: 'https://github.com/issacjohn/unlisted/releases/download/v0.3.0/Unlisted_0.3.0_x64-setup.exe',
+            skipped: settings.skippedVersion === '0.3.0',
             error: null,
             checkedAt: iso(new Date()),
           }
         : {
             checked: true,
-            current: '0.1.1',
-            latest: '0.1.1',
+            current: '0.2.0',
+            latest: '0.2.0',
             available: false,
             notes:
-              'Unlisted 0.1.1\n\n- Postcode auto-fill for city and state/region (offline for US & Canada)\n- US state dropdown populated from your ZIP\n- Encrypted local vault, auto-scan and guided checks\n- Country-aware deletion requests and removal tracker',
+              'Unlisted 0.2.0\n\n- Country site list folder (641 sites) with daily GitHub updates\n- 600 registered California data brokers imported from the CPPA registry\n- Global B2B data brokers including Truecaller, Apollo.io, RocketReach, Lusha\n- Postcode auto-fill and country-aware legal requests',
             publishedAt: ago(1),
             htmlUrl: 'https://github.com/issacjohn/unlisted/releases',
             assetName: null,

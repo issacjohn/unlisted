@@ -1,5 +1,4 @@
 import { invoke } from '@tauri-apps/api/core';
-import { mockInvoke } from './mock';
 import type {
   AppInfo,
   Broker,
@@ -8,10 +7,16 @@ import type {
   EventItem,
   Exposure,
   ExposureDetail,
+  MailboxConfigInput,
+  MailboxStatus,
   PostcodeLookup,
   Profile,
+  RegistryStatus,
   ScanSummary,
   Settings,
+  Subscription,
+  SubscriptionScanSummary,
+  UnsubscribeOutcome,
   UpdateInfo,
   VaultStatus,
   VerifyResult,
@@ -25,6 +30,9 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
   if (isTauri) {
     return invoke<T>(cmd, args);
   }
+  // The browser demo backend (and its demo data) is lazy-loaded as a separate chunk,
+  // so it is never shipped into the desktop app's startup bundle.
+  const { mockInvoke } = await import('./mock');
   return mockInvoke<T>(cmd, args ?? {});
 }
 
@@ -40,6 +48,8 @@ export const api = {
   getAppInfo: () => call<AppInfo>('get_app_info'),
 
   listBrokers: () => call<Broker[]>('list_brokers'),
+  brokerRegistryStatus: () => call<RegistryStatus>('broker_registry_status'),
+  updateBrokerRegistry: (force: boolean) => call<RegistryStatus>('update_broker_registry', { force }),
   listExposures: () => call<Exposure[]>('list_exposures'),
   listBrokerChecks: () => call<BrokerCheck[]>('list_broker_checks'),
   listEvents: (limit = 50) => call<EventItem[]>('list_events', { limit }),
@@ -70,6 +80,15 @@ export const api = {
   deleteExposure: (id: string) => call<void>('delete_exposure', { id }),
   verifyExposure: (id: string) => call<VerifyResult>('verify_exposure', { id }),
   exposureReportCsv: () => call<string>('exposure_report_csv'),
+
+  mailboxStatus: () => call<MailboxStatus>('mailbox_status'),
+  connectMailbox: (config: MailboxConfigInput) => call<MailboxStatus>('connect_mailbox', { config }),
+  disconnectMailbox: () => call<MailboxStatus>('disconnect_mailbox'),
+  scanSubscriptions: (lookbackDays: number) =>
+    call<SubscriptionScanSummary>('scan_subscriptions', { lookbackDays }),
+  listSubscriptions: () => call<Subscription[]>('list_subscriptions'),
+  unsubscribeSelected: (ids: string[]) => call<UnsubscribeOutcome[]>('unsubscribe_selected', { ids }),
+  removeSubscription: (id: string) => call<void>('remove_subscription', { id }),
 
   getSettings: () => call<Settings>('get_settings'),
   saveSettings: (settings: Settings) => call<Settings>('save_settings', { settings }),

@@ -1,4 +1,5 @@
 import {
+  Building2,
   Check,
   FileSearch,
   Globe2,
@@ -46,6 +47,7 @@ const CATEGORY_ICONS: Record<Category, LucideIcon> = {
   'background-checks': FileSearch,
   'marketing-data': Megaphone,
   portal: Scale,
+  'data-broker': Building2,
 };
 
 export function CategoryMark({ category, size = 'md' }: { category: Category; size?: 'sm' | 'md' }) {

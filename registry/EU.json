@@ -1,0 +1,26 @@
+[
+  {
+    "id": "your-online-choices",
+    "name": "Your Online Choices (EU/UK ad choices)",
+    "category": "portal",
+    "regions": [
+      "EU",
+      "UK"
+    ],
+    "website": "https://www.youronlinechoices.eu",
+    "optOutUrl": "https://www.youronlinechoices.eu/",
+    "method": "form",
+    "avgDays": 1,
+    "followUpDays": 180,
+    "difficulty": "easy",
+    "requirements": [
+      "The browser you use"
+    ],
+    "steps": [
+      "Open youronlinechoices.eu and choose your country.",
+      "Turn off the companies you do not want to see interest-based ads from, or use the 'turn off all' control.",
+      "Repeat in each browser you use: the choice is stored in browser cookies."
+    ],
+    "notes": "This is an industry self-regulatory tool for interest-based advertising, not a legal deletion right. For erasure of data already held, use the GDPR Article 17 request in each broker's removal kit."
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "whitepages-au",
+    "name": "Whitepages Australia",
+    "category": "people-search",
+    "regions": [
+      "AU"
+    ],
+    "website": "https://www.whitepages.com.au",
+    "optOutUrl": "https://www.whitepages.com.au/help/privacy",
+    "method": "form",
+    "avgDays": 14,
+    "followUpDays": 30,
+    "difficulty": "moderate",
+    "requirements": [
+      "Your listing details",
+      "An email address"
+    ],
+    "steps": [
+      "Open Whitepages Australia's privacy page and choose the option to request access, correction or removal of your listing.",
+      "Provide your name, listing details and email address.",
+      "Submit the request and keep the confirmation. If there is no form, use the privacy contact listed on the page."
+    ],
+    "notes": "Whitepages Australia is a directory business, not the US whitepages.com. You can also ask your phone provider to keep your number unlisted."
+  }
+]

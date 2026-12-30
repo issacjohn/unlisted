@@ -1,0 +1,227 @@
+[
+  {
+    "id": "google-results-about-you",
+    "name": "Google Results About You",
+    "category": "portal",
+    "regions": [
+      "GLOBAL"
+    ],
+    "website": "https://myactivity.google.com/results-about-you",
+    "optOutUrl": "https://myactivity.google.com/results-about-you",
+    "method": "form",
+    "avgDays": 3,
+    "followUpDays": 14,
+    "difficulty": "easy",
+    "requirements": [
+      "A Google account",
+      "Links to search results showing your phone number, home address or email"
+    ],
+    "steps": [
+      "Open Google Results About You and add the email addresses you use.",
+      "Review the results that show your phone number, home address or email address.",
+      "Request removal of the ones you do not want public."
+    ],
+    "notes": "Google's tool removes personal contact information from Search results in supported countries. It delists links from Google, but the page itself still exists, so also remove the listing at the source."
+  },
+  {
+    "id": "truecaller",
+    "name": "Truecaller",
+    "category": "people-search",
+    "regions": [
+      "GLOBAL"
+    ],
+    "website": "https://www.truecaller.com",
+    "optOutUrl": "https://www.truecaller.com/unlisting",
+    "method": "form",
+    "avgDays": 1,
+    "followUpDays": 90,
+    "difficulty": "easy",
+    "requirements": [
+      "The phone number you want unlisted",
+      "Access to that phone for the verification code"
+    ],
+    "steps": [
+      "Open truecaller.com/unlisting.",
+      "Enter your phone number and request unlisting.",
+      "Enter the code sent to your phone. Your name and photo stop showing to other Truecaller users."
+    ],
+    "notes": "Truecaller is one of the most-used caller-ID apps in India and many other countries. Unlisting hides your name from other users, but cached copies can linger in the app — re-check after major updates."
+  },
+  {
+    "id": "apollo",
+    "name": "Apollo.io",
+    "category": "marketing-data",
+    "regions": [
+      "GLOBAL"
+    ],
+    "website": "https://www.apollo.io",
+    "optOutUrl": "https://www.apollo.io/privacy-policy/remove",
+    "method": "form_or_email",
+    "email": "privacy@apollo.io",
+    "avgDays": 15,
+    "followUpDays": 30,
+    "difficulty": "easy",
+    "requirements": [
+      "Business email address (the one in their database)",
+      "Email verification"
+    ],
+    "steps": [
+      "Open Apollo's 'Remove your information' page.",
+      "Enter your business or work email address and complete the verification.",
+      "Follow the link or code in the verification message.",
+      "If the form does not find you, email privacy@apollo.io from that address and ask for deletion and suppression."
+    ],
+    "notes": "Apollo is a B2B contact database that lists work emails, titles and phone numbers worldwide, including India. Removal deletes your profile; it does not recall lists customers already downloaded."
+  },
+  {
+    "id": "rocketreach",
+    "name": "RocketReach",
+    "category": "marketing-data",
+    "regions": [
+      "GLOBAL"
+    ],
+    "website": "https://rocketreach.co",
+    "optOutUrl": "https://rocketreach.co/remove-profile",
+    "method": "form_or_email",
+    "email": "privacy@rocketreach.co",
+    "avgDays": 15,
+    "followUpDays": 30,
+    "difficulty": "moderate",
+    "requirements": [
+      "Work email address(es) you have used",
+      "Access to that inbox for the verification link"
+    ],
+    "steps": [
+      "Open rocketreach.co/remove-profile.",
+      "Enter each email address RocketReach may hold (current and past work emails).",
+      "Open the verification email and follow the link to the removal form.",
+      "Choose to remove your profile and keep the confirmation. If nothing arrives, email privacy@rocketreach.co."
+    ],
+    "notes": "RocketReach indexes work emails, job titles and phone numbers globally. Submit every work email you have used; a new role usually creates a new record."
+  },
+  {
+    "id": "lusha",
+    "name": "Lusha",
+    "category": "marketing-data",
+    "regions": [
+      "GLOBAL"
+    ],
+    "website": "https://www.lusha.com",
+    "optOutUrl": "https://dashboard.lusha.co/opt-out",
+    "method": "form_or_email",
+    "email": "privacy@lusha.co",
+    "avgDays": 14,
+    "followUpDays": 30,
+    "difficulty": "easy",
+    "requirements": [
+      "Work email address",
+      "Phone number (for the phone opt-out)",
+      "Email or SMS verification"
+    ],
+    "steps": [
+      "Open Lusha's opt-out page at dashboard.lusha.co/opt-out.",
+      "Enter the email or phone number you want removed and complete the verification.",
+      "If the dashboard does not load, email privacy@lusha.co with the details to delete."
+    ],
+    "notes": "Lusha is a browser-extension contact database used by sales teams worldwide. It keeps a suppression list so removed details are not re-added."
+  },
+  {
+    "id": "contactout",
+    "name": "ContactOut",
+    "category": "marketing-data",
+    "regions": [
+      "GLOBAL"
+    ],
+    "website": "https://contactout.com",
+    "optOutUrl": "https://contactout.com/optout",
+    "method": "form",
+    "avgDays": 2,
+    "followUpDays": 14,
+    "difficulty": "easy",
+    "requirements": [
+      "Email address to remove",
+      "Email verification"
+    ],
+    "steps": [
+      "Open contactout.com/optout.",
+      "Enter your email address and select 'Send verification link'.",
+      "Open the verification email, then confirm the removal. ContactOut says deletion takes about 24 hours."
+    ],
+    "notes": "ContactOut finds personal emails and phone numbers from professional profiles. Removal is confirmed by email link."
+  },
+  {
+    "id": "cognism",
+    "name": "Cognism",
+    "category": "marketing-data",
+    "regions": [
+      "GLOBAL"
+    ],
+    "website": "https://www.cognism.com",
+    "optOutUrl": "https://www.cognism.com/data-opt-out",
+    "method": "form",
+    "avgDays": 14,
+    "followUpDays": 30,
+    "difficulty": "moderate",
+    "requirements": [
+      "Full name",
+      "Business email",
+      "Job title and company",
+      "LinkedIn profile URL"
+    ],
+    "steps": [
+      "Open cognism.com/data-opt-out.",
+      "Fill in your name, business email, job title, company and LinkedIn profile.",
+      "Submit the form and complete the privacy portal steps.",
+      "Keep the confirmation email."
+    ],
+    "notes": "Cognism provides B2B contact data mainly in Europe, the UK and other markets. Its opt-out form asks for work details so they can locate your record."
+  },
+  {
+    "id": "peopledatalabs",
+    "name": "People Data Labs",
+    "category": "marketing-data",
+    "regions": [
+      "GLOBAL"
+    ],
+    "website": "https://www.peopledatalabs.com",
+    "optOutUrl": "https://www.peopledatalabs.com/do-not-sell-or-share",
+    "method": "form",
+    "avgDays": 14,
+    "followUpDays": 30,
+    "difficulty": "easy",
+    "requirements": [
+      "Email address or profile identifiers",
+      "Email verification"
+    ],
+    "steps": [
+      "Open peopledatalabs.com/do-not-sell-or-share.",
+      "Submit a 'Do Not Sell or Share' and deletion request with your email and identifiers.",
+      "Confirm the request from your inbox and keep the response."
+    ],
+    "notes": "People Data Labs supplies contact and profile data to other companies worldwide. Use its do-not-sell-or-share form to stop sale and request deletion."
+  },
+  {
+    "id": "leadiq",
+    "name": "LeadIQ",
+    "category": "marketing-data",
+    "regions": [
+      "GLOBAL"
+    ],
+    "website": "https://leadiq.com",
+    "optOutUrl": "https://leadiq.com/request-removal",
+    "method": "form",
+    "avgDays": 14,
+    "followUpDays": 30,
+    "difficulty": "easy",
+    "requirements": [
+      "Name and email address",
+      "Work details if applicable"
+    ],
+    "steps": [
+      "Open leadiq.com/request-removal.",
+      "Enter your details and submit the removal request.",
+      "Confirm any verification email and keep the confirmation."
+    ],
+    "notes": "LeadIQ is a sales-prospecting database. Its removal form deletes your contact record from their systems."
+  }
+]

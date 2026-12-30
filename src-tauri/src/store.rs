@@ -36,6 +36,12 @@ pub struct Settings {
     pub last_update_check: Option<String>,
     #[serde(default)]
     pub last_scan_at: Option<String>,
+    /// Last time the GitHub site list was checked (or an update attempt finished).
+    #[serde(default)]
+    pub last_registry_check: Option<String>,
+    /// Last time the linked inbox was scanned for subscriptions.
+    #[serde(default)]
+    pub last_mail_scan_at: Option<String>,
 }
 
 impl Default for Settings {
@@ -47,6 +53,8 @@ impl Default for Settings {
             skipped_version: None,
             last_update_check: None,
             last_scan_at: None,
+            last_registry_check: None,
+            last_mail_scan_at: None,
         }
     }
 }

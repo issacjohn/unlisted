@@ -5,7 +5,7 @@ use serde::Serialize;
 use tauri::{AppHandle, State};
 use tauri_plugin_opener::OpenerExt;
 
-use crate::brokers::{self, Broker};
+use crate::brokers::{self, Broker, RegistryStatus};
 use crate::legal::{self, Jurisdiction};
 use crate::matcher::MatchResult;
 use crate::postcode::{self, PostcodeLookup};
@@ -53,7 +53,7 @@ fn add_days_from_now(days: u32) -> String {
     (Utc::now() + Duration::days(days as i64)).to_rfc3339_opts(SecondsFormat::Secs, true)
 }
 
-fn broker_or_err(id: &str) -> Result<&'static Broker, String> {
+fn broker_or_err(id: &str) -> Result<Broker, String> {
     brokers::get_broker(id).ok_or_else(|| "Unknown broker.".to_string())
 }
 
@@ -254,7 +254,102 @@ pub fn get_app_info(state: State<'_, AppState>) -> AppInfo {
 
 #[tauri::command]
 pub fn list_brokers() -> Vec<Broker> {
-    brokers::registry().clone()
+    brokers::all_brokers()
+}
+
+fn registry_status_with_settings(state: &AppState) -> RegistryStatus {
+    let folder = brokers::registry_dir(&state.data_dir);
+    let mut status = brokers::snapshot(&folder);
+    if let Ok(store) = lock_store(state) {
+        let settings = store.get_settings();
+        status.last_checked_at = settings.last_registry_check;
+        if status.message.is_empty() {
+            status.message = if status.last_checked_at.is_some() {
+                "Site list is loaded from your registry folder.".to_string()
+            } else {
+                "Using the bundled site list.".to_string()
+            };
+        }
+    }
+    status
+}
+
+#[tauri::command]
+pub fn broker_registry_status(state: State<'_, AppState>) -> RegistryStatus {
+    registry_status_with_settings(&state)
+}
+
+/// Check GitHub for an updated `registry/` folder (daily automatically, or when forced).
+/// On any failure the saved list stays active.
+#[tauri::command]
+pub async fn update_broker_registry(
+    state: State<'_, AppState>,
+    force: Option<bool>,
+) -> Result<RegistryStatus, String> {
+    let force = force.unwrap_or(false);
+    let settings = {
+        let store = lock_store(&state)?;
+        store.get_settings()
+    };
+    if !force {
+        if let Some(last) = settings.last_registry_check.as_deref() {
+            if let Ok(dt) = chrono::DateTime::parse_from_rfc3339(last) {
+                if Utc::now().signed_duration_since(dt.with_timezone(&Utc)) < Duration::hours(24) {
+                    let mut status = registry_status_with_settings(&state);
+                    status.message = "Site list is up to date.".to_string();
+                    return Ok(status);
+                }
+            }
+        }
+    }
+
+    let now = now_iso();
+    let folder = brokers::registry_dir(&state.data_dir);
+    let fetched = brokers::fetch_registry(&state.http, &settings.update_repo).await;
+    match fetched {
+        Ok(fetched) => {
+            let count = fetched.brokers.len();
+            brokers::apply_fetched(&folder, fetched)?;
+            {
+                let store = lock_store(&state)?;
+                store.add_event(
+                    None,
+                    None,
+                    "registry",
+                    &format!("Site list updated from GitHub ({count} entries)."),
+                )?;
+            }
+            let mut settings = {
+                let store = lock_store(&state)?;
+                store.get_settings()
+            };
+            settings.last_registry_check = Some(now.clone());
+            {
+                let store = lock_store(&state)?;
+                store.save_settings(&settings)?;
+            }
+            let mut status = brokers::snapshot(&folder);
+            status.last_checked_at = Some(now);
+            status.updated = true;
+            status.message = format!("Site list updated from GitHub: {count} sites.");
+            Ok(status)
+        }
+        Err(e) => {
+            {
+                let store = lock_store(&state)?;
+                let mut s = store.get_settings();
+                s.last_registry_check = Some(now.clone());
+                store.save_settings(&s)?;
+            }
+            if force {
+                return Err(e);
+            }
+            let mut status = registry_status_with_settings(&state);
+            status.last_checked_at = Some(now);
+            status.message = format!("Using the saved site list ({e})");
+            Ok(status)
+        }
+    }
 }
 
 #[tauri::command]
@@ -312,10 +407,11 @@ pub fn get_dashboard(state: State<'_, AppState>) -> Result<Dashboard, String> {
     let country = profile.normalized_country();
     let us_state = profile.normalized_us_state();
     let jurisdiction = legal::jurisdiction(&country, &us_state);
-    let brokers_total = brokers::registry().len() as u32;
+    let all_brokers = brokers::all_brokers();
+    let brokers_total = all_brokers.len() as u32;
     let recommended_total = brokers::recommended_count(&profile) as u32;
     let brokers_checked = checks.len() as u32;
-    let auto_brokers = brokers::registry().iter().filter(|b| b.auto_scan).count() as u32;
+    let auto_brokers = all_brokers.iter().filter(|b| b.auto_scan).count() as u32;
     let has_scan = settings.last_scan_at.is_some();
     let any_activity = !exposures.is_empty() || !checks.is_empty() || has_scan;
 
@@ -353,7 +449,7 @@ pub fn get_dashboard(state: State<'_, AppState>) -> Result<Dashboard, String> {
         (s, label.to_string(), note)
     };
 
-    let unchecked_recommended = brokers::registry()
+    let unchecked_recommended = all_brokers
         .iter()
         .filter(|b| {
             brokers::recommended_for(b, &country, &us_state)
@@ -586,10 +682,9 @@ fn apply_findings(
 #[tauri::command]
 pub async fn run_auto_scan(state: State<'_, AppState>) -> Result<ScanSummary, String> {
     let profile = require_profile(&state)?;
-    let auto_brokers: Vec<Broker> = brokers::registry()
-        .iter()
+    let auto_brokers: Vec<Broker> = brokers::all_brokers()
+        .into_iter()
         .filter(|b| b.auto_scan && b.adapter.is_some())
-        .cloned()
         .collect();
     let started_at = now_iso();
     let mut results: Vec<BrokerScanResult> = Vec::new();
@@ -714,7 +809,7 @@ pub async fn lookup_postcode(
 pub fn build_search_url(state: State<'_, AppState>, broker_id: String) -> Result<String, String> {
     let broker = broker_or_err(&broker_id)?;
     let profile = require_profile(&state)?;
-    brokers::build_search_url(broker, &profile)
+    brokers::build_search_url(&broker, &profile)
 }
 
 // ---------------------------------------------------------------------------
@@ -836,7 +931,7 @@ pub fn get_exposure_detail(
         .ok_or_else(|| "That exposure no longer exists.".to_string())?;
     let broker = broker_or_err(&exposure.broker_id)?;
     let events = store.list_exposure_events(&id)?;
-    let kit = requests::build_kit(broker, &profile, &exposure);
+    let kit = requests::build_kit(&broker, &profile, &exposure);
     Ok(ExposureDetail {
         exposure,
         events,
@@ -1005,7 +1100,7 @@ pub async fn verify_exposure(
                 .get_exposure(&id)?
                 .ok_or_else(|| "That exposure no longer exists.".to_string())?
         };
-        let broker = broker_or_err(&exposure.broker_id)?.clone();
+        let broker = broker_or_err(&exposure.broker_id)?;
         let profile = require_profile(&state)?;
         (exposure, broker, profile)
     };

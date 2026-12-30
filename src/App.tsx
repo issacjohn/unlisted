@@ -16,6 +16,7 @@ import type {
   Exposure,
   PageKey,
   Profile,
+  RegistryStatus,
   Settings,
   ToastKind,
   UpdateInfo,
@@ -111,6 +112,8 @@ export default function App() {
   const [howOpen, setHowOpen] = useState(false);
 
   const [scanning, setScanning] = useState(false);
+  const [registryStatus, setRegistryStatus] = useState<RegistryStatus | null>(null);
+  const [updatingRegistry, setUpdatingRegistry] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
   const [checkingUpdates, setCheckingUpdates] = useState(false);
   const [installingUpdate, setInstallingUpdate] = useState(false);
@@ -140,8 +143,27 @@ export default function App() {
     [],
   );
 
+  const refresh = useCallback(async () => {
+    const [prof, brk, exp, chk, set, dash, reg] = await Promise.all([
+      api.getProfile(),
+      api.listBrokers(),
+      api.listExposures(),
+      api.listBrokerChecks(),
+      api.getSettings(),
+      api.getDashboard(),
+      api.brokerRegistryStatus(),
+    ]);
+    setProfile(prof);
+    setBrokers(brk);
+    setExposures(exp);
+    setChecks(chk);
+    setSettingsState(set);
+    setDashboard(dash);
+    setRegistryStatus(reg);
+  }, []);
+
   const loadWorkspace = useCallback(async () => {
-    const [prof, brk, exp, chk, set, dash, info] = await Promise.all([
+    const [prof, brk, exp, chk, set, dash, info, reg] = await Promise.all([
       api.getProfile(),
       api.listBrokers(),
       api.listExposures(),
@@ -149,6 +171,7 @@ export default function App() {
       api.getSettings(),
       api.getDashboard(),
       api.getAppInfo(),
+      api.brokerRegistryStatus(),
     ]);
     setProfile(prof);
     setBrokers(brk);
@@ -157,6 +180,7 @@ export default function App() {
     setSettingsState(set);
     setDashboard(dash);
     setAppInfo(info);
+    setRegistryStatus(reg);
     setPhase('unlocked');
 
     // Browser preview helpers: open an overlay directly from the query string.
@@ -188,22 +212,22 @@ export default function App() {
       .catch(() => {
         // silent: auto-check failures should never bother the user
       });
-  }, []);
 
-  const refresh = useCallback(async () => {
-    const [prof, exp, chk, set, dash] = await Promise.all([
-      api.getProfile(),
-      api.listExposures(),
-      api.listBrokerChecks(),
-      api.getSettings(),
-      api.getDashboard(),
-    ]);
-    setProfile(prof);
-    setExposures(exp);
-    setChecks(chk);
-    setSettingsState(set);
-    setDashboard(dash);
-  }, []);
+    // Quiet daily check for an updated country site list on GitHub.
+    api
+      .updateBrokerRegistry(false)
+      .then(async (res) => {
+        if (res.updated) {
+          await refresh();
+          pushToast(res.message || 'Site list updated from GitHub.', 'success');
+        } else {
+          setRegistryStatus(res);
+        }
+      })
+      .catch(() => {
+        // keep using the saved or bundled list
+      });
+  }, [refresh, pushToast]);
 
   // Boot
   useEffect(() => {
@@ -275,6 +299,26 @@ export default function App() {
       setScanning(false);
     }
   }, [scanning, refresh, pushToast]);
+
+  const updateRegistry = useCallback(
+    async (force = true) => {
+      if (updatingRegistry) return;
+      setUpdatingRegistry(true);
+      try {
+        const res = await api.updateBrokerRegistry(force);
+        setRegistryStatus(res);
+        if (res.updated) {
+          await refresh();
+        }
+        pushToast(res.message || 'Site list checked.', res.updated ? 'success' : 'info');
+      } catch (e) {
+        pushToast(e instanceof Error ? e.message : String(e), 'error');
+      } finally {
+        setUpdatingRegistry(false);
+      }
+    },
+    [updatingRegistry, refresh, pushToast],
+  );
 
   const manualCheckUpdates = useCallback(async () => {
     if (checkingUpdates) return;
@@ -396,6 +440,9 @@ export default function App() {
       copy,
       theme,
       setTheme: (next: 'light' | 'dark') => setThemeState(next),
+      registryStatus,
+      updatingRegistry,
+      updateRegistry,
       updateInfo,
       checkingUpdates,
       manualCheckUpdates,
@@ -407,8 +454,9 @@ export default function App() {
     };
   }, [
     page, profile, brokers, exposures, checks, settings, dashboard, appInfo, refresh, pushToast,
-    runAutoScan, scanning, openUrl, copy, theme, updateInfo, checkingUpdates, manualCheckUpdates,
-    skipUpdate, installUpdate, installingUpdate, lock, resetEverything,
+    runAutoScan, scanning, openUrl, copy, theme, registryStatus, updatingRegistry, updateRegistry,
+    updateInfo, checkingUpdates, manualCheckUpdates, skipUpdate, installUpdate, installingUpdate,
+    lock, resetEverything,
   ]);
 
   if (phase === 'loading') {

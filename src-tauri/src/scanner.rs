@@ -146,7 +146,7 @@ async fn scan_spokeo(client: &reqwest::Client, profile: &Profile) -> ScanOutcome
     let Some(broker) = crate::brokers::get_broker("spokeo") else {
         return ScanOutcome::Error("Spokeo is missing from the registry.".to_string());
     };
-    let url = match build_search_url(broker, profile) {
+    let url = match build_search_url(&broker, profile) {
         Ok(u) => u,
         Err(msg) => return ScanOutcome::Error(msg),
     };

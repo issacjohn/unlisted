@@ -1,8 +1,8 @@
-export type Category = 'people-search' | 'background-checks' | 'marketing-data' | 'portal';
+export type Category = 'people-search' | 'background-checks' | 'marketing-data' | 'portal' | 'data-broker';
 export type ExposureStatus = 'exposed' | 'submitted' | 'removed' | 'relisted';
 export type Difficulty = 'easy' | 'moderate' | 'hard';
 export type BrokerMethod = 'form' | 'email' | 'form_or_email';
-export type PageKey = 'overview' | 'brokers' | 'exposures' | 'vault' | 'settings';
+export type PageKey = 'overview' | 'brokers' | 'exposures' | 'unsubscribes' | 'vault' | 'settings';
 
 export interface Address {
   street: string;
@@ -86,6 +86,72 @@ export interface Settings {
   skippedVersion: string | null;
   lastUpdateCheck: string | null;
   lastScanAt: string | null;
+  lastMailScanAt?: string | null;
+  lastRegistryCheck?: string | null;
+}
+
+export interface RegistryStatus {
+  source: 'github' | 'bundled' | string;
+  version: number;
+  updatedAt: string;
+  count: number;
+  folder: string;
+  files: string[];
+  lastCheckedAt: string | null;
+  updated: boolean;
+  message: string;
+}
+
+export interface MailboxStatus {
+  connected: boolean;
+  email: string | null;
+  provider: string | null;
+  imapHost: string | null;
+  smtpHost: string | null;
+  lastScanAt: string | null;
+}
+
+export interface MailboxConfigInput {
+  email: string;
+  password: string;
+  provider: string;
+  imapHost: string;
+  imapPort: number;
+  smtpHost: string;
+  smtpPort: number;
+}
+
+export type UnsubMethod = 'one_click' | 'http' | 'mailto' | 'none';
+export type SubscriptionStatus = 'found' | 'unsubscribed' | 'manual' | 'failed';
+
+export interface Subscription {
+  id: string;
+  name: string;
+  email: string;
+  domain: string;
+  messageCount: number;
+  lastReceived: string | null;
+  lastSubject: string;
+  unsubMethod: UnsubMethod;
+  unsubTarget: string | null;
+  status: SubscriptionStatus;
+  updatedAt: string;
+}
+
+export interface SubscriptionScanSummary {
+  scanned: number;
+  senders: number;
+  subscriptions: number;
+  truncated: boolean;
+  scannedAt: string;
+  message: string;
+}
+
+export interface UnsubscribeOutcome {
+  id: string;
+  status: SubscriptionStatus | string;
+  message: string;
+  target?: string | null;
 }
 
 export interface Jurisdiction {

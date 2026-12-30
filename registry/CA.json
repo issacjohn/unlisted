@@ -1,0 +1,51 @@
+[
+  {
+    "id": "canada411",
+    "name": "Canada411",
+    "category": "people-search",
+    "regions": [
+      "CA"
+    ],
+    "website": "https://www.canada411.ca",
+    "optOutUrl": "https://canada411.ca/help.html?key=faq",
+    "method": "form",
+    "avgDays": 2,
+    "followUpDays": 14,
+    "difficulty": "easy",
+    "requirements": [
+      "Your full name and listed phone number",
+      "An email address",
+      "CAPTCHA"
+    ],
+    "steps": [
+      "Open the Canada411 help page and choose 'How do I remove my listing?'.",
+      "Use the Listing Removal form: enter your full name, email address, listed phone number and a reason.",
+      "Complete the CAPTCHA and submit. Canada411 says web removal takes effect within two working days."
+    ],
+    "notes": "Removing the Canada411.ca listing does not change your print directory or 411 directory assistance listing. Ask your phone provider to make your number unlisted for that."
+  },
+  {
+    "id": "whitepages-canada",
+    "name": "Whitepages Canada",
+    "category": "people-search",
+    "regions": [
+      "CA"
+    ],
+    "website": "https://www.whitepages.ca",
+    "optOutUrl": "https://support.whitepages.com/hc/en-us/requests/new",
+    "method": "form",
+    "avgDays": 7,
+    "followUpDays": 21,
+    "difficulty": "moderate",
+    "requirements": [
+      "Your listing URL or details",
+      "An email address"
+    ],
+    "steps": [
+      "Open the Whitepages support request form.",
+      "Choose 'I need to edit or remove a listing' as the issue.",
+      "Fill in your listing details and submit the request."
+    ],
+    "notes": "Whitepages Canada is separate from whitepages.com in the US. If the support form is blocked, use Whitepages Canada's privacy contact and cite PIPEDA."
+  }
+]

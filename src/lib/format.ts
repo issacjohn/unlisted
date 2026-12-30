@@ -85,6 +85,8 @@ export function categoryLabel(category: Category | string): string {
       return 'Marketing data';
     case 'portal':
       return 'Rights portal';
+    case 'data-broker':
+      return 'Data broker';
     default:
       return category;
   }

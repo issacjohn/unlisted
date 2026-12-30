@@ -7,6 +7,7 @@ import type {
   Exposure,
   PageKey,
   Profile,
+  RegistryStatus,
   Settings,
   ToastKind,
   UpdateInfo,
@@ -35,6 +36,9 @@ export interface AppContextValue {
   copy: (text: string, label?: string) => void;
   theme: 'light' | 'dark';
   setTheme: (theme: 'light' | 'dark') => void;
+  registryStatus: RegistryStatus | null;
+  updatingRegistry: boolean;
+  updateRegistry: (force?: boolean) => Promise<void>;
   updateInfo: UpdateInfo | null;
   checkingUpdates: boolean;
   manualCheckUpdates: () => Promise<void>;

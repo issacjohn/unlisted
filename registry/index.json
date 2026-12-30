@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "updatedAt": "2026-12-31",
+  "files": [
+    "US.json",
+    "US-registered.json",
+    "UK.json",
+    "EU.json",
+    "CA.json",
+    "AU.json",
+    "GLOBAL.json"
+  ]
+}

@@ -140,7 +140,7 @@ mod tests {
     #[test]
     fn kit_for_uk_broker_uses_uk_gdpr_and_deadline() {
         let broker = get_broker("192-com").unwrap();
-        let kit = build_kit(broker, &profile("GB", ""), &exposure());
+        let kit = build_kit(&broker, &profile("GB", ""), &exposure());
         assert_eq!(kit.jurisdiction_code, "GB");
         assert_eq!(kit.deadline_days, 30);
         assert_eq!(kit.legal_deadline.as_deref(), Some("2027-01-01"));
@@ -162,7 +162,7 @@ mod tests {
         let broker = get_broker("spokeo").unwrap();
         let mut exp = exposure();
         exp.broker_id = "spokeo".into();
-        let kit = build_kit(broker, &profile("US", "CA"), &exp);
+        let kit = build_kit(&broker, &profile("US", "CA"), &exp);
         assert_eq!(kit.jurisdiction_code, "US-CA");
         assert_eq!(kit.deadline_days, 45);
         assert_eq!(kit.legal_deadline.as_deref(), Some("2027-01-16"));
@@ -175,7 +175,7 @@ mod tests {
         let broker = get_broker("zoominfo").unwrap();
         let mut exp = exposure();
         exp.broker_id = "zoominfo".into();
-        let kit = build_kit(broker, &profile("DE", ""), &exp);
+        let kit = build_kit(&broker, &profile("DE", ""), &exp);
         assert_eq!(kit.jurisdiction_code, "DE");
         assert!(kit.email_body.contains("GDPR"));
         assert!(kit.email_body.contains("Germany"));
@@ -187,7 +187,7 @@ mod tests {
         let mut exp = exposure();
         exp.broker_id = "nuwber".into();
         exp.submitted_at = None;
-        let kit = build_kit(broker, &profile("US", "TX"), &exp);
+        let kit = build_kit(&broker, &profile("US", "TX"), &exp);
         assert!(kit.legal_deadline.is_none());
         assert_eq!(kit.jurisdiction_code, "US");
     }

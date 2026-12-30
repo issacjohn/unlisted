@@ -42,8 +42,16 @@ across many companies. Unlisted makes the loop fast and keeps it from being forg
 
 - Encrypts your vault at rest with **AES-256-GCM** and **Argon2id** key derivation.
 - Auto-scans Spokeo via its public results markup; guided browser checks for everything else.
-- Builds removal kits for **33 brokers, directories and rights portals** across the US, UK, EU,
-  Canada, Australia/NZ and global sites — with region-aware recommendations.
+- Reads its site list from a **folder of per-country JSON files** (`registry/`), including **641
+  entries**: 33 curated brokers/directories/rights portals with full removal kits, 8 global B2B
+  data brokers (Truecaller, Apollo.io, RocketReach, Lusha, ContactOut, Cognism, People Data Labs,
+  LeadIQ) and **600 registered California data brokers** imported from the public CPPA registry —
+  with region-aware recommendations.
+- **Site list updates from GitHub:** on first launch the bundled list is copied to the app's
+  `registry/` folder; Unlisted checks `github.com/<owner>/<repo>/main/registry` once a day (or when
+  you click **Update list** on Find me), validates every entry, and swaps in the new files. If
+  GitHub is unreachable or the list is invalid, the saved list stays active. Files are plain JSON
+  and can be edited locally too.
 - Writes country-aware deletion requests for **45+ jurisdictions** and a sensible fallback for
   every other country.
 - **Postcode auto-fill:** type a ZIP / postcode in onboarding or the Vault and the city and
@@ -137,8 +145,8 @@ backend and captures at 1440×900 with Playwright, headlessly).
   - `store.rs` — SQLite tracker (exposures, events, broker checks, scan runs, settings)
   - `matcher.rs` — confidence scoring for candidate listings (name + location signals)
   - `scanner.rs` — Spokeo JSON-LD parser + HTTP auto-scanner with graceful blocked/error handling
-  - `brokers.rs` + `resources/brokers.json` — embedded broker registry, region recommendations and
-    search-URL templating
+  - `brokers.rs` + `registry/*.json` — registry folder loading, validation, GitHub download/update,
+    region recommendations and search-URL templating
   - `postcode.rs` + `resources/postcodes.json` — offline US ZIP (42,555) and Canadian FSA (1,620)
     lookups with a zippopotam.us fallback for other countries
   - `legal.rs` — jurisdiction table, deletion-email and escalation-email generators
@@ -215,8 +223,42 @@ Settings).
 - Multiple profiles for family members.
 - Optional encrypted export/import for moving between computers.
 
+## The site list folder (`registry/`)
+
+```
+registry/
+  index.json          version, updatedAt and the ordered list of country files
+  US.json             33 curated US brokers/portals with full removal kits
+  US-registered.json  600 data brokers from the California CPPA registry (snapshot 2026-12-31)
+  UK.json             UK brokers and rights portals
+  EU.json             EU ad-choices portal
+  CA.json             Canadian directories
+  AU.json             Australian directories
+  GLOBAL.json         global tools and B2B data brokers (works for India and everywhere else)
+```
+
+- **How the app reads it:** at startup the files are loaded from
+  `%APPDATA%\com.issacjohn.unlisted\registry\` (restored from the bundled copies on first run). The
+  folder is the single source the app reads; `index.json` controls which files load.
+- **How it updates from GitHub:** daily (and via **Update list**), Unlisted downloads
+  `raw.githubusercontent.com/<updateRepo>/main/registry/index.json` and every listed file, enforces
+  size limits (2 MB/file, 5,000 entries), validates every URL (https only), category, region and
+  required field, then atomically replaces the files in the folder and reloads. Invalid or
+  unreachable updates are rejected and the saved list stays in place.
+- **Contributing sites:** add or edit entries in the right country file, bump `version`/`updatedAt`
+  in `index.json`, and push to `main`. Users get it on their next check — no new installer needed.
+  For another source repository, change **Release source** in Settings.
+- **Coverage note:** we only list real, verifiable organisations. The public data-broker registries
+  (California, Oregon, Texas, Vermont) contain roughly 1,000–1,500 entities in total, so a
+  "10,000 verified data brokers per region" list does not exist; padding the registry with
+  unrelated or unverified sites would send people to the wrong opt-out pages. The registry is built
+  to grow as more legitimate sources are imported.
+
 ## Data credits
 
+- California data brokers in `registry/US-registered.json` come from the public **California Privacy
+  Protection Agency Data Broker Registry** (`cppa.ca.gov/data_broker_registry/registry.csv`, snapshot
+  2026-12-31). Only URLs published in the filing are used; no opt-out steps are fabricated.
 - US ZIP code and Canadian FSA city/region data derived from the BSD-licensed
   [`zipcodes`](https://github.com/davglass/zipcodes) package v8.0.0 — see
   [`src-tauri/resources/POSTCODES_LICENSE.txt`](src-tauri/resources/POSTCODES_LICENSE.txt).

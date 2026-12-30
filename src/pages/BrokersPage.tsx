@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   ExternalLink,
+  Globe2,
   Info,
   Plus,
   Radar,
+  RefreshCw,
   Search,
   Zap,
 } from 'lucide-react';
@@ -13,6 +15,7 @@ import { CategoryMark, Spinner, StatusPill } from '../components/ui';
 import {
   categoryLabel,
   difficultyLabel,
+  formatRelative,
   pluralize,
   regionLabel,
 } from '../lib/format';
@@ -32,6 +35,7 @@ const CATEGORY_TABS: { key: CategoryFilter; label: string }[] = [
   { key: 'background-checks', label: 'Background checks' },
   { key: 'marketing-data', label: 'Marketing data' },
   { key: 'portal', label: 'Rights portals' },
+  { key: 'data-broker', label: 'Registered brokers' },
 ];
 
 export function BrokersPage() {
@@ -48,11 +52,15 @@ export function BrokersPage() {
     openHow,
     runAutoScan,
     scanning,
+    registryStatus,
+    updatingRegistry,
+    updateRegistry,
   } = useApp();
 
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [regionFilter, setRegionFilter] = useState<RegionFilter>('for-you');
+  const [visible, setVisible] = useState(40);
 
   const country = profile.country || 'US';
   const usState = profile.usState || '';
@@ -62,7 +70,7 @@ export function BrokersPage() {
       ? brokers.filter((b) => isRecommended(b, country, usState))
       : brokers;
     return [...list].sort((a, b) => {
-      const order = { 'people-search': 0, 'background-checks': 1, 'marketing-data': 2, portal: 3 } as Record<string, number>;
+      const order = { 'people-search': 0, 'background-checks': 1, 'marketing-data': 2, portal: 3, 'data-broker': 4 } as Record<string, number>;
       const d = (order[a.category] ?? 9) - (order[b.category] ?? 9);
       if (d !== 0) return d;
       return a.name.localeCompare(b.name);
@@ -95,6 +103,12 @@ export function BrokersPage() {
     });
   }, [withRegion, category, query]);
 
+  useEffect(() => {
+    setVisible(40);
+  }, [query, category, regionFilter]);
+
+  const paged = filtered.slice(0, visible);
+  const remaining = filtered.length - paged.length;
   const j = dashboard.jurisdiction;
 
   return (
@@ -143,6 +157,33 @@ export function BrokersPage() {
           How it works
         </button>
       </div>
+
+      {registryStatus && (
+        <div className="registry-bar" title={`Registry folder: ${registryStatus.folder}`}>
+          <div className="registry-info">
+            <span className="registry-badge">
+              <Globe2 size={13} /> {registryStatus.source === 'github' ? 'GitHub list' : 'Bundled list'}
+            </span>
+            <span className="registry-text">
+              Site list <strong>v{registryStatus.version}</strong> · {pluralize(registryStatus.count, 'site')} across{' '}
+              {registryStatus.files.length} country files
+            </span>
+            <span className="registry-muted">updated {registryStatus.updatedAt}</span>
+            {registryStatus.lastCheckedAt && (
+              <span className="registry-muted">checked {formatRelative(registryStatus.lastCheckedAt)}</span>
+            )}
+          </div>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => void updateRegistry(true)}
+            disabled={updatingRegistry}
+          >
+            {updatingRegistry ? <Spinner size={14} /> : <RefreshCw size={14} />}
+            {updatingRegistry ? 'Updating…' : 'Update list'}
+          </button>
+        </div>
+      )}
 
       <div className="toolbar">
         <div className="search-box">
@@ -219,7 +260,7 @@ export function BrokersPage() {
         </div>
       ) : (
         <div className="broker-list">
-          {filtered.map((b) => {
+          {paged.map((b) => {
             const status = brokerStatus(b, exposures, checks);
             const primary = primaryExposure(exposures, b.id);
             return (
@@ -284,6 +325,17 @@ export function BrokersPage() {
               </article>
             );
           })}
+        </div>
+      )}
+
+      {remaining > 0 && (
+        <div className="load-more">
+          <button type="button" className="btn btn-secondary" onClick={() => setVisible((v) => v + 60)}>
+            Show 60 more brokers
+          </button>
+          <span className="load-more-hint">
+            Showing {paged.length} of {filtered.length} · use search or a category tab to narrow the list.
+          </span>
         </div>
       )}
     </div>

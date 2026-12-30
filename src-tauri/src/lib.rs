@@ -35,6 +35,9 @@ pub fn run() {
             std::fs::create_dir_all(&data_dir)?;
             let store = store::Store::open(&data_dir.join("unlisted.db"))
                 .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
+            // Read the country site lists from the app's registry folder (restored from
+            // the bundled copies on first run; refreshed from GitHub on demand).
+            brokers::init_registry(&data_dir);
             app.manage(AppState {
                 data_dir,
                 vault: Mutex::new(None),
@@ -53,6 +56,8 @@ pub fn run() {
             commands::reset_all_data,
             commands::get_app_info,
             commands::list_brokers,
+            commands::broker_registry_status,
+            commands::update_broker_registry,
             commands::list_exposures,
             commands::list_broker_checks,
             commands::list_events,
